@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Domain/Domain.csproj" Id="f73c759a-771f-4b51-bbff-d84f94f5a9cf" />
   <Project Path="TechBridgeConsulting/TechBridgeConsulting.csproj" />
 </Solution>
