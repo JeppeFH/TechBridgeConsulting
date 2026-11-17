@@ -1,4 +1,4 @@
-﻿namespace Domain
+﻿namespace Domain.Entities2
 {
     public class Ydelse
     {
@@ -32,12 +32,30 @@
             StandardVarighed = standardVarighed;
         }
 
-        public void RedigerYdelse(string ydelsesnavn, decimal standardTimepris, decimal standardVarighed)
+        public void RedigerYdelse(string nytYdelsesnavn, decimal nytStandardTimepris, decimal nytStandardVarighed)
         {
-            if ( )
-            {
+                if (string.IsNullOrWhiteSpace(nytYdelsesnavn))
+                {
+                    throw new ArgumentException("Ydelsesnavn må ikke være tomt eller kun indeholde mellemrum.", nameof(nytYdelsesnavn));
+                }
+
+                if (nytStandardTimepris <= 0)
+                {
+                throw new ArgumentException("Standard time prisen skal være større end 0", nameof(nytStandardTimepris)); 
+                }
                 
-            }
+                if (nytStandardVarighed <= 0)
+                {
+                throw new ArgumentException("standard varigheden skal være over 0", nameof(nytStandardVarighed));
+                }
+
+                Ydelsesnavn = nytYdelsesnavn;   
+                StandardTimepris = nytStandardTimepris;
+                StandardVarighed = nytStandardVarighed;
+
+
+
         }
     }
+
 }
