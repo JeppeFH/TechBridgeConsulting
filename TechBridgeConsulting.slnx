@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Facade/Facade.csproj" />
   <Project Path="TechBridgeConsulting/TechBridgeConsulting.csproj" />
 </Solution>
