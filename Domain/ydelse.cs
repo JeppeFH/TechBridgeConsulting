@@ -16,12 +16,12 @@
                 throw new ArgumentException("Ydelsesnavn må ikke være tomt eller kun indeholde mellemrum.", nameof(ydelsesnavn));
             }
 
-            if (standardTimepris < 0)
+            if (standardTimepris <= 0)
             {
                 throw new ArgumentException("StandardTimepris må ikke være negativ.", nameof(standardTimepris));
             }
 
-            if (standardVarighed < 0)
+            if (standardVarighed <= 0)
             {
                 throw new ArgumentException("StandardVarighed må ikke være negativ.", nameof(standardVarighed));
             }
