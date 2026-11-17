@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="Facade/Facade.csproj" />
   <Project Path="Domain/Domain.csproj" Id="f73c759a-771f-4b51-bbff-d84f94f5a9cf" />
+  <Project Path="Infrastructure/Infrastructure.csproj" Id="66353232-e3c9-46a3-b606-78065b581213" />
   <Project Path="TechBridgeConsulting/TechBridgeConsulting.csproj" />
 </Solution>
