@@ -7,7 +7,10 @@
         public decimal StandardTimepris { get; private set; }
         public decimal StandardVarighed { get; private set; }
 
-
+        private Ydelse()
+        {
+            // Parameterless constructor for EF Core
+        }
 
         public Ydelse(Guid ydelsesid, string ydelsesnavn, decimal standardTimepris, decimal standardVarighed)
         {
@@ -31,6 +34,9 @@
             StandardTimepris = standardTimepris;
             StandardVarighed = standardVarighed;
         }
+
+       
+       
 
         public void RedigerYdelse(string nytYdelsesnavn, decimal nytStandardTimepris, decimal nytStandardVarighed)
         {
