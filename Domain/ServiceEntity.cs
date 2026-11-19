@@ -3,19 +3,23 @@ namespace Domain
 
     /* user story: Som administrativ bruger, vil jeg oprette og redigerer ydelser 
     med timepris og standardvarighed, så de kan indgå i en booking og have korrekt prissætning. */
-    public class Service
+    public class ServiceEntity
     {
         public Guid Serviceid { get; private set; }
         public string Servicename { get; private set; }
         public decimal StandardHourlyRate { get; private set; }
         public decimal StandardDuration { get; private set; }
 
-        private Service()
+
+        //Soft delete/deaktiver metode som erstatning for DeleteAsync til at undgå fejl i databasen - ikke et must have.
+        // public bool IsActive { get; private set; } = true;
+
+        private ServiceEntity()
         {
             // Parameterless constructor for EF Core
         }
 
-        public Service(Guid serviceid, string servicename, decimal standardHourlyRate, decimal standardDuration)
+        public ServiceEntity(Guid serviceid, string servicename, decimal standardHourlyRate, decimal standardDuration)
         {
             if (string.IsNullOrWhiteSpace(servicename))
             {
@@ -61,10 +65,14 @@ namespace Domain
                 Servicename = newServicenavn;   
                 StandardHourlyRate = newStandardHourlyRate;
                 StandardDuration = newStandardDuration;
-
-
-
         }
+
+       /* delete/deaktiver metode - ikke et must have.
+        * public void DeactivateService()
+        {
+            IsActive = false;
+        } */
+
     }
 
 }

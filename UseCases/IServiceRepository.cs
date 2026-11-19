@@ -19,8 +19,9 @@ timepris og standardvarighed, så de kan indgå i en booking og have korrekt pri
 - der skal kunne redigeres en ydelse,
 - den skal hente en ydelse,
 - ydelsen skal kunne gemmes i databasen.
-- der skal kunne slettes en ydelse.
 - man skal kunne se alle ydelser
+
+- skal kunne slettes en ydelse er ikke et must have.
 */
 
 
@@ -29,15 +30,15 @@ namespace UseCases
     public interface IServiceRepository
     {
         // Hent en enkelt ydelsesentitet ud fra dens ID
-        Task<Service?> GetByIdAsync(Guid id);
+        Task<ServiceEntity?> GetByIdAsync(Guid id);
 
 
         // Hent alle ydelsesentiteter
-        Task<List<Service>> GetAllAsync();
+        Task<List<ServiceEntity>> GetAllAsync();
 
 
         // Tilføj en ny ydelsesentitet
-        Task AddAsync(Service service);
+        Task AddAsync(ServiceEntity service);
 
 
         //Gem ændringer i databasen
@@ -49,7 +50,7 @@ namespace UseCases
         
 
 
-        // deleteAsync erstattes af soft delete/deaktiver metode i serviceentiteten og dertilhørende usecase for at undgå fejl i databasen.
+        // mulighed for deleteAsync erstattes af soft delete/deaktiver metode i serviceentiteten og dertilhørende usecase for at undgå fejl i databasen, men ikke et must have.
     }
 }
 
