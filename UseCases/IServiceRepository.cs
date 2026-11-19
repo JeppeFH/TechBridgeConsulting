@@ -24,8 +24,6 @@ timepris og standardvarighed, så de kan indgå i en booking og have korrekt pri
 */
 
 
-
-
 namespace UseCases
 {
     public interface IServiceRepository
