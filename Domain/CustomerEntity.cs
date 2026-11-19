@@ -1,5 +1,5 @@
-﻿using Domain.Enums;
-using Domain.ValueObjects;
+using Domain.Enums;
+using Domain.ValueObjects.Customer;
 
 namespace Domain
 {
