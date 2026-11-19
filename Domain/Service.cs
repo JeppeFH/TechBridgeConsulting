@@ -1,4 +1,4 @@
-﻿namespace Domain
+namespace Domain
 {
 
     /* user story: Som administrativ bruger, vil jeg oprette og redigerer ydelser 
