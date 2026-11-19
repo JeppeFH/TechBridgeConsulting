@@ -20,10 +20,10 @@ namespace Domain
 
         public string? Notes { get; private set; }
         public CustomerAddressValueObject Address { get; private set; }
-        public RegularCustomerLevelEnum RegularCustomerLevel { get; private set; }
+        public LoyaltyLevelEnum LoyaltyLevel { get; private set; }
 
-        //Beregnet property, der returnerer true, hvis RegularCustomerLevel ikke er "Nothing"
-        public bool IsRegularCustomer => RegularCustomerLevel != RegularCustomerLevelEnum.Nothing;
+        //Beregnet property, der returnerer true, hvis LoyaltyLevel ikke er "None"
+        public bool IsRegularCustomer => LoyaltyLevel != LoyaltyLevelEnum.None;
 
         public CustomerEntity(string companyName, DateOnly foundingDate, string cvrNumber, 
             string contactPerson, string email, string telephoneNumber, string? notes, 
@@ -104,7 +104,7 @@ namespace Domain
             TelephoneNumber = telephoneNumber;
             Notes = notes;
             Address = address;
-            RegularCustomerLevel = RegularCustomerLevelEnum.Nothing;
+            LoyaltyLevel = LoyaltyLevelEnum.None;
         }
     }
 }

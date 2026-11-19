@@ -4,9 +4,9 @@ using System.Text;
 
 namespace Domain.Enums
 {
-    public enum RegularCustomerLevelEnum
+    public enum LoyaltyLevelEnum
     {
-        Nothing = 0,
+        None = 0,
         Bronze = 1,
         Silver = 2,
         Gold = 3
