@@ -1,38 +1,35 @@
 namespace Domain;
 
-internal class ProductEntity
+public class ProductEntity
 {
-    public Guid Produktnummer { get; private set; }
+    public Guid ProductId { get; private set; }
     public string Name { get; private set; } = null!;
-    public decimal Price { get; set; }
+    public decimal Price { get; private set; }
 
-    private ProductEntity()
-    {
-
-    }
+    private ProductEntity() { }
 
     public ProductEntity(string name, decimal price)
     {
-        Produktnummer = Guid.NewGuid();
+        ProductId = Guid.NewGuid();
         ChangeName(name);
         ChangePrice(price);
     }
 
-    public void ChangeName(String name)
+    public void ChangeName(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new ArgumentException("Name can't be empty or whitespace");
+            throw new ArgumentException("Navnet må ikke være tomt.", nameof(name));
         }
 
         Name = name.Trim();
     }
 
-    public void ChangePrice(int price)
+    public void ChangePrice(decimal price)
     {
         if (price < 0)
         {
-            throw new ArgumentException("price can't be less than 0");
+            throw new ArgumentOutOfRangeException(nameof(price), "Prisen kan ikke være mindre end 0.");
         }
 
         Price = price;
