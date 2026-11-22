@@ -15,30 +15,29 @@ timepris og standardvarighed, så de kan indgå i en booking og have korrekt pri
 
 /* hvilke handlinger er der brug for? 
  
-- der skal kunne oprettes en ydelse,
+- der skal kunne oprettes/hentes en ydelse,
 - der skal kunne redigeres en ydelse,
-- den skal hente en ydelse,
 - ydelsen skal kunne gemmes i databasen.
-- man skal kunne se alle ydelser
 
 - skal kunne slettes en ydelse er ikke et must have.
-*/
+- se alle ydelser er ikke et must have. */
 
 
-namespace UseCases
+
+namespace UseCases.Interfaces
 {
     public interface IServiceRepository
     {
         // Hent en enkelt ydelsesentitet ud fra dens ID
-        Task<ServiceEntity?> GetByIdAsync(Guid id);
+        Task<ServiceEntity2?> GetByIdAsync(Guid serviceid);
 
 
-        // Hent alle ydelsesentiteter
-        Task<List<ServiceEntity>> GetAllAsync();
+        // Hent alle ydelsesentiteter - ikke must have
+        // Task<List<ServiceEntity>> GetAllAsync();
 
 
         // Tilføj en ny ydelsesentitet
-        Task AddAsync(ServiceEntity service);
+        Task AddAsync(ServiceEntity2 service);
 
 
         //Gem ændringer i databasen
