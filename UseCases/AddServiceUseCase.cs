@@ -13,11 +13,11 @@ namespace UseCases
             _serviceRepository = serviceRepository;
         }
 
-        public async Task<Guid> ExecuteAsync(string servicename, decimal standardHourlyRate, decimal standardDuration)
+        public async Task<Guid> ExecuteAsync(string servicename, decimal standardHourlyRate, decimal standardDuration, int serviceNumber)
         {
             var newId = Guid.NewGuid();
 
-            var newService = new ServiceEntity2(newId, servicename, standardHourlyRate, standardDuration);
+            var newService = new ServiceEntity2(newId, servicename, standardHourlyRate, standardDuration, serviceNumber);
             
             await _serviceRepository.AddAsync(newService);
 

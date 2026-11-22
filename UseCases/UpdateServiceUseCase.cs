@@ -23,13 +23,13 @@ public class UpdateServiceUseCase
     }
 
     //3-trins-raketten (selve arbejdet)
-    public async Task<Guid> ExecuteAsync(Guid Serviceid, string ServiceName, decimal StandardHourlyRate, decimal StandardDuration)
+    public async Task<Guid> ExecuteAsync(Guid Serviceid, string ServiceName, decimal StandardHourlyRate, decimal StandardDuration, int ServiceNumber)
     {
         //trin 1: materialiser (hent entiteten frem)
         var ServiceEntity = await _ServiceRepository.GetByIdAsync(Serviceid);
 
         //trin 2: forretningslogik (kald entitetens metode)
-        ServiceEntity.EditService(ServiceName, StandardHourlyRate, StandardDuration);
+        ServiceEntity.EditService(ServiceName, StandardHourlyRate, StandardDuration, ServiceNumber);
 
         //trin 3: persister (gem ændringen i databasen)
         await _ServiceRepository.SaveChangesAsync();
