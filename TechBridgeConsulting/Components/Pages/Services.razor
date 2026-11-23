@@ -1,5 +1,79 @@
-﻿<h3>Services</h3>
+@page "/services"
+@rendermode InteractiveServer
+@using Facade.Commands
+@using Facade.Queries
+@using Facade.DTO
+@inject IAddServiceCommand AddServiceCommand
+@inject IUpdateServiceCommand UpdateServiceCommand
+@inject IGetServiceByServiceNumberQuery GetServiceByNumberQuery
+<h3>Services</h3>
+<div class="mb-3">
+    <label>Servicenavn</label>
+    <input class="form-control" @bind="_createDto.Servicename" />
+    <label>Timepris</label>
+    <input type="number" class="form-control" @bind="_createDto.StandardHourlyRate" />
+    <label>Standardvarighed</label>
+    <input type="number" step="0.5" class="form-control" @bind="_createDto.StandardDuration" />
+    <label>Servicenummer</label>
+    <input type="number" class="form-control" @bind="_createDto.ServiceNumber" />
+    <button class="btn btn-primary mt-2" @onclick="CreateServiceAsync">Opret ydelse</button>
+</div>
 
-@code {
+<hr />
+<h4>Find og rediger ydelse</h4>
+<div class="mb-3">
+    <label>Søg efter servicenummer</label>
+    <input type="number" class="form-control" @bind="_searchNumber" />
+    <button class="btn btn-secondary mt-2" @onclick="FindServiceAsync">Find ydelse</button>
+</div>
+@if (_editDto is not null)
+{
+    <div class="mb-3">
+        <label>Servicenavn</label>
+        <input class="form-control" @bind="_editDto.Servicename" />
+        <label>Timepris</label>
+        <input type="number" class="form-control" @bind="_editDto.StandardHourlyRate" />
+        <label>Standardvarighed</label>
+        <input type="number" step="0.5" class="form-control" @bind="_editDto.StandardDuration" />
+        <label>Servicenummer</label>
+        <input type="number" class="form-control" @bind="_editDto.ServiceNumber" />
+        <button class="btn btn-success mt-2" @onclick="UpdateServiceAsync">Gem ændringer</button>
+    </div>
+}
+
+@code
+{
+
+    private CreateServiceDto _createDto = new() { StandardDuration = 7.5m };
+    private async Task CreateServiceAsync()
+    {
+
+        await AddServiceCommand.ExecuteAsync(_createDto);
+    }
+
+    private int _searchNumber;
+    private UpdateServiceDto? _editDto;
+    private async Task FindServiceAsync()
+    {
+        var found = await GetServiceByNumberQuery.ExecuteAsync(_searchNumber);
+        if (found is null)
+        {
+            _editDto = null;
+            return;
+        }
+        _editDto = new UpdateServiceDto
+        {
+            Serviceid = found.Serviceid,
+            Servicename = found.Servicename,
+            StandardHourlyRate = found.StandardHourlyRate,
+            StandardDuration = found.StandardDuration,
+            ServiceNumber = found.ServiceNumber
+        };
+    }
+    private async Task UpdateServiceAsync()
+    {
+        if (_editDto is null) return;
+        await UpdateServiceCommand.ExecuteAsync(_editDto);
+    }
 
 }

@@ -9,6 +9,7 @@ using Facade.DTO;
 using Facade.Queries;
 using UseCases;
 using Infrastructure.Repositories;
+using Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
