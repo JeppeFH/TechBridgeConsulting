@@ -7,6 +7,8 @@ namespace Domain
     public class CustomerEntity
     {
         public Guid Id { get; private set; }
+
+        public int CustomerNumber { get; private set; }
         public string CompanyName { get; private set; } = null!;
 
         public DateOnly FoundingDate { get; private set; }
