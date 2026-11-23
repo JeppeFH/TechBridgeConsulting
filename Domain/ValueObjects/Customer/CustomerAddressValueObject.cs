@@ -2,13 +2,18 @@ namespace Domain.ValueObjects.Customer
 {
     public record CustomerAddressValueObject
     {
-        public string Street { get; }
+        public string Street { get; } = null!;
 
-        public string HouseNumber { get; }
+        public string HouseNumber { get; } = null!;
 
-        public string PostalCode { get; }
+        public string PostalCode { get; } = null!;
 
-        public string City { get; }
+        public string City { get; } = null!;
+
+        private CustomerAddressValueObject()
+        {
+
+        }
 
         public CustomerAddressValueObject(string street, string houseNumber, string postalCode, string city)
         {

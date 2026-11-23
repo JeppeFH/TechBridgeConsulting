@@ -7,34 +7,55 @@ namespace Domain
     public class CustomerEntity
     {
         public Guid Id { get; private set; }
-        public string CompanyName { get; private set; }
+        public string CompanyName { get; private set; } = null!;
 
         public DateOnly FoundingDate { get; private set; }
 
-        public string CvrNumber { get; private set; }
+        public string CvrNumber { get; private set; } = null!;
 
-        public string ContactPerson { get; private set; }
+        public string ContactPerson { get; private set; } = null!;
 
-        public string Email { get; private set; }
-        public string TelephoneNumber { get; private set; }
+        public string Email { get; private set; } = null!;
+        public string TelephoneNumber { get; private set; } = null!;
 
         public string? Notes { get; private set; }
         public CustomerAddressValueObject Address { get; private set; }
         public LoyaltyLevelEnum LoyaltyLevel { get; private set; }
 
-        //Beregnet property, der returnerer true, hvis LoyaltyLevel ikke er "None"
-        public bool IsRegularCustomer => LoyaltyLevel != LoyaltyLevelEnum.None;
+        private CustomerEntity()
+        {
+
+        }
 
         public CustomerEntity(string companyName, DateOnly foundingDate, string cvrNumber, 
             string contactPerson, string email, string telephoneNumber, string? notes, 
             CustomerAddressValueObject address)
         {
 
+            Id = Guid.NewGuid();
+            ChangeCompanyName(companyName);
+            ChangeFoundingDate(foundingDate);
+            ChangeCvrNumber(cvrNumber);
+            ChangeContactPerson(contactPerson);
+            ChangeEmail(email);
+            ChangeTelephoneNumber(telephoneNumber);
+            Notes = notes;
+            ChangeAddress(address);
+            LoyaltyLevel = LoyaltyLevelEnum.None;
+        }
+
+        public void ChangeCompanyName(string companyName)
+        {
             if (string.IsNullOrWhiteSpace(companyName))
             {
                 throw new ArgumentException("Firmanavn skal udfyldes.", nameof(companyName));
             }
 
+            CompanyName = companyName;
+        }
+
+        public void ChangeFoundingDate(DateOnly foundingDate)
+        {
             if (foundingDate == default)
             {
                 throw new ArgumentException("Etableringsdato skal udfyldes.", nameof(foundingDate));
@@ -45,6 +66,11 @@ namespace Domain
                 throw new ArgumentException("Etableringsdato kan ikke være i fremtiden.", nameof(foundingDate));
             }
 
+            FoundingDate = foundingDate;
+        }
+
+        public void ChangeCvrNumber(string cvrNumber)
+        {
             if (string.IsNullOrWhiteSpace(cvrNumber))
             {
                 throw new ArgumentException("CVR-nummer skal udfyldes.", nameof(cvrNumber));
@@ -60,11 +86,21 @@ namespace Domain
                 throw new ArgumentException("CVR-nummer må kun indeholde tal.", nameof(cvrNumber));
             }
 
+            CvrNumber = cvrNumber;
+        }
+
+        public void ChangeContactPerson(string contactPerson)
+        {
             if (string.IsNullOrWhiteSpace(contactPerson))
             {
                 throw new ArgumentException("Kontaktperson skal udfyldes.", nameof(contactPerson));
             }
 
+            ContactPerson = contactPerson;
+        }
+
+        public void ChangeEmail(string email)
+        {
             if (string.IsNullOrWhiteSpace(email))
             {
                 throw new ArgumentException("Email skal udfyldes.", nameof(email));
@@ -75,6 +111,11 @@ namespace Domain
                 throw new ArgumentException("Ugyldig email-adresse.", nameof(email));
             }
 
+            Email = email;
+        }
+
+        public void ChangeTelephoneNumber(string telephoneNumber)
+        {
             if (string.IsNullOrWhiteSpace(telephoneNumber))
             {
                 throw new ArgumentException("Telefonnummer skal udfyldes.", nameof(telephoneNumber));
@@ -90,21 +131,17 @@ namespace Domain
                 throw new ArgumentException("Telefonnummer skal indeholde 8 cifre.", nameof(telephoneNumber));
             }
 
+            TelephoneNumber = telephoneNumber;
+        }
+
+        public void ChangeAddress(CustomerAddressValueObject address)
+        {
             if (address == null)
             {
                 throw new ArgumentNullException(nameof(address), "Adresse skal udfyldes.");
             }
 
-            Id = Guid.NewGuid();
-            CompanyName = companyName;
-            FoundingDate = foundingDate;
-            CvrNumber = cvrNumber;
-            ContactPerson = contactPerson;
-            Email = email;
-            TelephoneNumber = telephoneNumber;
-            Notes = notes;
             Address = address;
-            LoyaltyLevel = LoyaltyLevelEnum.None;
         }
     }
 }
