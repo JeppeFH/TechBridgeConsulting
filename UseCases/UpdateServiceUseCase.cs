@@ -5,6 +5,9 @@ using System.Text;
 using Domain;
 using Infrastructure.Interfaces2;
 using Infrastructure;
+using Facade.DTO;
+using Facade;
+using Facade.Commands;
 
 namespace UseCases;
 
@@ -12,7 +15,7 @@ namespace UseCases;
 med timepris og standardvarighed, så de kan indgå i en booking og have korrekt prissætning. */
 
 
-public class UpdateServiceUseCase
+public class UpdateServiceUseCase : IUpdateServiceCommand
 {
     //værktøjskassen (constructor injection) hvilket repository skal jeg snakke med?
     private readonly IServiceRepository _ServiceRepository;
@@ -24,18 +27,22 @@ public class UpdateServiceUseCase
     }
 
     //3-trins-raketten (selve arbejdet)
-    public async Task<Guid> ExecuteAsync(Guid Serviceid, string ServiceName, decimal StandardHourlyRate, decimal StandardDuration, int ServiceNumber)
+    public async Task<Guid> ExecuteAsync(UpdateServiceDto dto)
     {
         //trin 1: materialiser (hent entiteten frem)
-        var ServiceEntity = await _ServiceRepository.GetByIdAsync(Serviceid);
+        var ServiceEntity = await _ServiceRepository.GetByIdAsync(dto.Serviceid);
 
         //trin 2: forretningslogik (kald entitetens metode)
-        ServiceEntity.EditService(ServiceName, StandardHourlyRate, StandardDuration, ServiceNumber);
+        if (ServiceEntity is null)
+        {
+            throw new ArgumentException("ServiceEntiteten har ikke nogle data");
+        }
+        ServiceEntity.EditService(dto.Servicename, dto.StandardHourlyRate, dto.StandardDuration, dto.ServiceNumber);
 
         //trin 3: persister (gem ændringen i databasen)
         await _ServiceRepository.SaveChangesAsync();
 
-        return Serviceid;
+        return dto.Serviceid;
     }
 
 }

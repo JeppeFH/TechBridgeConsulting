@@ -44,9 +44,13 @@ namespace Infrastructure.Interfaces2
         Task SaveChangesAsync();
 
 
+        // Hent Serviceentitet med servicenummer
+        Task<ServiceEntity2?> GetByServiceNumberAsync(int serviceNumber);
+
+
 
         // Rediger/updateAsync erstattes af redigermetode i ydelsesentiteten for at undgå public set. 
-        
+
 
 
         // mulighed for deleteAsync erstattes af soft delete/deaktiver metode i serviceentiteten og dertilhørende usecase for at undgå fejl i databasen, men ikke et must have.

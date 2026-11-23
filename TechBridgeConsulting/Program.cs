@@ -1,9 +1,14 @@
 using System.Data;
 using TechBridgeConsulting.Components;
-using Infrastructure;
 using UseCases;
 using Microsoft.EntityFrameworkCore;
 using Infrastructure.Interfaces2;
+using Facade;
+using Facade.Commands;
+using Facade.DTO;
+using Facade.Queries;
+using UseCases;
+using Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,8 +27,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
 
 // 4. Registrer useCases
-builder.Services.AddTransient<AddServiceUseCase>();
-builder.Services.AddTransient<UpdateServiceUseCase>();
+builder.Services.AddTransient<IAddServiceCommand, AddServiceUseCase>();
+builder.Services.AddTransient<IUpdateServiceCommand, UpdateServiceUseCase>();
+builder.Services.AddTransient<IGetServiceByIdQuery, GetServiceByIdUseCase>();
+builder.Services.AddTransient<IGetServiceByServiceNumberQuery, GetServiceByServiceNumberUseCase>();
 
 var app = builder.Build();
 

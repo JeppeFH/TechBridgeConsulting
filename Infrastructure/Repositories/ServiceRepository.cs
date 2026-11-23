@@ -5,7 +5,7 @@ using Infrastructure.Interfaces2;
 using Domain;
 using Microsoft.EntityFrameworkCore;
 
-namespace Infrastructure
+namespace Infrastructure.Repositories
 {
     public class ServiceRepository : IServiceRepository
     {
@@ -34,6 +34,11 @@ namespace Infrastructure
         {
             await _dbContext.SaveChangesAsync();
         }
-        
+
+        public async Task<ServiceEntity2?> GetByServiceNumberAsync(int serviceNumber)
+        {
+            return await _dbContext.Services.FirstOrDefaultAsync(s => s.ServiceNumber == serviceNumber);
+        }
+
     }
 }
