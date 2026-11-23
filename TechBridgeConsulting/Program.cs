@@ -1,4 +1,9 @@
+using System.Data;
 using TechBridgeConsulting.Components;
+using UseCases.Interfaces;
+using Infrastructure;
+using UseCases;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -6,7 +11,26 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+
+
+/* - Tilføjet af Sandra */
+// 2. DbContext til sql Server
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// 3. forbind interfaces og repository
+builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
+
+// 4. Registrer useCases
+builder.Services.AddTransient<AddServiceUseCase>();
+builder.Services.AddTransient<UpdateServiceUseCase>();
+
 var app = builder.Build();
+
+app.UseStaticFiles();
+/* - Ovenstående tilføjet af Sandra */
+
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -15,6 +39,7 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
