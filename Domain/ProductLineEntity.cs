@@ -8,7 +8,7 @@ public class ProductLineEntity
     public decimal TotalPrice => Quantity * Product.Price;
 
     public ProductEntity Product { get; private set; } = null!;
-    public InvoiceEntity Invoice { get; private set; } = null!;
+    public BookingEntity Invoice { get; private set; } = null!;
 
     private ProductLineEntity()
     {
