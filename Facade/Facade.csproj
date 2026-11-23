@@ -8,8 +8,11 @@
 
   <ItemGroup>
     <Folder Include="Commands\" />
-    <Folder Include="DTO\" />
     <Folder Include="Queries\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Domain\Domain.csproj" />
   </ItemGroup>
 
 </Project>
