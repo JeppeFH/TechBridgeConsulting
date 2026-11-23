@@ -6,7 +6,7 @@ namespace Domain
     public class ServiceEntity2
     {
         public Guid Serviceid { get; private set; }
-        public string Servicename { get; private set; }
+        public string Servicename { get; private set; } 
         public decimal StandardHourlyRate { get; private set; }
         public decimal StandardDuration { get; private set; }
         public int ServiceNumber { get; private set; } 
@@ -22,6 +22,11 @@ namespace Domain
 
         public ServiceEntity2(Guid serviceid, string servicename, decimal standardHourlyRate, decimal standardDuration, int serviceNumber)
         {
+            if (serviceid == Guid.Empty)
+            {
+                throw new ArgumentException("ServiceId må ikke være tom.", nameof(serviceid));
+            }
+
             if (string.IsNullOrWhiteSpace(servicename) )
             {
                 throw new ArgumentException("Servicenavn må ikke være tomt eller kun indeholde mellemrum.", nameof(servicename));
@@ -42,7 +47,7 @@ namespace Domain
             }
            
 
-            Serviceid = serviceid;
+            Serviceid = serviceid; // NewGuid bliver lavet i AddServiceUseCase.cs
             Servicename = servicename;
             StandardHourlyRate = standardHourlyRate;
             StandardDuration = standardDuration;
