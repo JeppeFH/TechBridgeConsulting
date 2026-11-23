@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using UseCases.Interfaces;
-using UseCases;
+using Infrastructure.Interfaces2;
 using Domain;
 using Microsoft.EntityFrameworkCore;
 

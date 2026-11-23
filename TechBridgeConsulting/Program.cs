@@ -1,9 +1,9 @@
 using System.Data;
 using TechBridgeConsulting.Components;
-using UseCases.Interfaces;
 using Infrastructure;
 using UseCases;
 using Microsoft.EntityFrameworkCore;
+using Infrastructure.Interfaces2;
 
 var builder = WebApplication.CreateBuilder(args);
 

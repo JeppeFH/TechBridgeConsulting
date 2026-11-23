@@ -1,8 +1,8 @@
 using System.Diagnostics.Contracts;
 using Domain;
+using Infrastructure.Interfaces2;
 using Moq;
 using UseCases;
-using UseCases.Interfaces;
 
 namespace xUnitTestProject;
 

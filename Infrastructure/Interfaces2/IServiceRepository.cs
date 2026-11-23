@@ -24,7 +24,7 @@ timepris og standardvarighed, så de kan indgå i en booking og have korrekt pri
 
 
 
-namespace UseCases.Interfaces
+namespace Infrastructure.Interfaces2
 {
     public interface IServiceRepository
     {

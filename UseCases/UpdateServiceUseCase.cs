@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Security.Authentication.ExtendedProtection;
 using System.Text;
 using Domain;
-using UseCases.Interfaces;
+using Infrastructure.Interfaces2;
+using Infrastructure;
 
 namespace UseCases;
 
