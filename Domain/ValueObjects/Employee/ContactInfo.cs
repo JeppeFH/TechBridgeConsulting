@@ -2,33 +2,32 @@ namespace Domain.ValueObjects.Employee;
 
 public record ContactInfo
 {
-    public string Email { get; private set; }
-    public string PhoneNumber { get; private set; }
+    public string Email { get; private set; } = string.Empty;
+    public string PhoneNumber { get; private set; } = string.Empty;
 
-    // For EF Core
     private ContactInfo() { }
 
-    public ContactInfo(string email, string phoneNumber)
+    public ContactInfo(string? email, string? phoneNumber)
     {
-        bool isValidEmail = !string.IsNullOrWhiteSpace(email);
-        bool isValidPhoneNumber = !string.IsNullOrWhiteSpace(phoneNumber);
+        bool hasEmail = !string.IsNullOrWhiteSpace(email);
+        bool hasPhoneNumber = !string.IsNullOrWhiteSpace(phoneNumber);
 
-        if (!isValidEmail && !isValidPhoneNumber)
+        if (!hasEmail && !hasPhoneNumber)
         {
             throw new ArgumentException("Der skal angives mindst én kontaktoplysning (mail eller telefon).");
         }
 
-        if (isValidEmail && !email!.Contains("@"))
+        if (hasEmail && !email!.Contains('@'))
         {
             throw new ArgumentException("Ugyldig email-adresse.", nameof(email));
         }
 
-        if (isValidPhoneNumber && !phoneNumber!.Replace(" ", string.Empty).All(char.IsDigit))
+        if (hasPhoneNumber && !phoneNumber!.Replace(" ", string.Empty).All(char.IsDigit))
         {
-            throw new ArgumentException("Telefonnummeret må kun indeholde tal", nameof(phoneNumber));
+            throw new ArgumentException("Telefonnummeret må kun indeholde tal.", nameof(phoneNumber));
         }
 
-        Email = isValidEmail ? email!.Trim() : string.Empty;
-        PhoneNumber = isValidPhoneNumber ? phoneNumber!.Trim() : string.Empty;
+        Email = hasEmail ? email!.Trim() : string.Empty;
+        PhoneNumber = hasPhoneNumber ? phoneNumber!.Replace(" ", string.Empty) : string.Empty;
     }
 }
