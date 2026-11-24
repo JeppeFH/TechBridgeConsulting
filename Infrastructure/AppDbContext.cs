@@ -1,0 +1,25 @@
+using Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace Infrastructure;
+
+public class AppDbContext : DbContext
+{
+    public DbSet<EmployeeEntity> Employees => Set<EmployeeEntity>();
+    public DbSet<ServiceEntity> Services => Set<ServiceEntity>();
+    /* public DbSet<CustomerEntity> Customers => Set<CustomerEntity>(); */
+    /* public DbSet<ProductEntity> Products => Set<ProductEntity>(); */
+
+    public AppDbContext(DbContextOptions<AppDbContext> options)
+        : base(options)
+    {
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.HasSequence<int>("EmployeeNumbers").StartsAt(1001).IncrementsBy(1);
+
+        /* Finder alle IEntityTypeConfiguration-klasser i Infrastructure */
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+    }
+}
