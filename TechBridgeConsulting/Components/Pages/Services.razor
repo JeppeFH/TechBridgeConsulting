@@ -9,7 +9,7 @@
 <h3>Services</h3>
 <div class="mb-3">
     <label>Servicenavn</label>
-    <input class="form-control" @bind="_createDto.Servicename" />
+    <input class="form-control" @bind="_createDto.ServiceName" />
     <label>Timepris</label>
     <input type="number" class="form-control" @bind="_createDto.StandardHourlyRate" />
     <label>Standardvarighed</label>
@@ -30,7 +30,7 @@
 {
     <div class="mb-3">
         <label>Servicenavn</label>
-        <input class="form-control" @bind="_editDto.Servicename" />
+        <input class="form-control" @bind="_editDto.ServiceName" />
         <label>Timepris</label>
         <input type="number" class="form-control" @bind="_editDto.StandardHourlyRate" />
         <label>Standardvarighed</label>
@@ -63,8 +63,8 @@
         }
         _editDto = new UpdateServiceDto
         {
-            Serviceid = found.Serviceid,
-            Servicename = found.Servicename,
+            ServiceId = found.ServiceId,
+            ServiceName = found.ServiceName,
             StandardHourlyRate = found.StandardHourlyRate,
             StandardDuration = found.StandardDuration,
             ServiceNumber = found.ServiceNumber

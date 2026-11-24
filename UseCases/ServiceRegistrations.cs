@@ -3,6 +3,8 @@ using Facade.Queries.Employee;
 using Microsoft.Extensions.DependencyInjection;
 using UseCases.Commands.Employee;
 using UseCases.Queries.Employee;
+using Facade.Commands;
+using Facade.Queries;
 
 namespace UseCases;
 
@@ -19,6 +21,12 @@ public static class ServiceRegistrations
         /* Kunder */
 
         /* Ydelser */
+        // 4. Registrer useCases
+        services.AddTransient<IAddServiceCommand, AddServiceUseCase>();
+        services.AddTransient<IUpdateServiceCommand, UpdateServiceUseCase>();
+        services.AddTransient<IGetServiceByIdQuery, GetServiceByIdUseCase>();
+        services.AddTransient<IGetServiceByServiceNumberQuery, GetServiceByServiceNumberUseCase>();
+
 
         /* Produkter */
 

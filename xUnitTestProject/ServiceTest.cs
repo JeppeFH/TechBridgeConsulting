@@ -1,6 +1,6 @@
 using System.Diagnostics.Contracts;
 using Domain;
-using Infrastructure.Interfaces2;
+using Infrastructure.Interfaces;
 using Moq;
 using UseCases;
 using Facade;
@@ -31,12 +31,12 @@ public void ServiceEntityTest_WithValidArguments()
 
     //Act - opret entitet
 
-    var Service = new ServiceEntity2(expectedId, expectedName, expectedHourlyRate, expectedDuration, expectedServiceNumber);
+    var Service = new ServiceEntity(expectedId, expectedName, expectedHourlyRate, expectedDuration, expectedServiceNumber);
 
 
     //Assert - tjekker at koden virker med korrekte indtastede data.
-    Assert.Equal(expectedId, Service.Serviceid);
-    Assert.Equal(expectedName, Service.Servicename);
+    Assert.Equal(expectedId, Service.ServiceId);
+    Assert.Equal(expectedName, Service.ServiceName);
     Assert.Equal(expectedHourlyRate, Service.StandardHourlyRate);
     Assert.Equal(expectedDuration, Service.StandardDuration);
     Assert.Equal(expectedServiceNumber, Service.ServiceNumber);

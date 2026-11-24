@@ -16,5 +16,4 @@
   <Project Path="TechBridgeConsulting/TechBridgeConsulting.csproj" />
   <Project Path="UnitTests/UnitTests.csproj" Id="d5d48090-7459-43ff-a4ec-e640b6e4ca9a" />
   <Project Path="UseCases/UseCases.csproj" Id="316e2793-bd26-4c93-8bf6-64ce6c22e9bc" />
-  <Project Path="xUnitTestProject/xUnitTestProject.csproj" Id="29322db2-97e4-48a5-a546-afa786882764" />
 </Solution>

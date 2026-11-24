@@ -24,12 +24,12 @@ timepris og standardvarighed, så de kan indgå i en booking og have korrekt pri
 
 
 
-namespace Infrastructure.Interfaces2
+namespace Infrastructure.Interfaces
 {
     public interface IServiceRepository
     {
         // Hent en enkelt ydelsesentitet ud fra dens ID
-        Task<ServiceEntity2?> GetByIdAsync(Guid serviceid);
+        Task<ServiceEntity?> GetByIdAsync(Guid serviceId);
 
 
         // Hent alle ydelsesentiteter - ikke must have
@@ -37,15 +37,15 @@ namespace Infrastructure.Interfaces2
 
 
         // Tilføj en ny ydelsesentitet
-        Task AddAsync(ServiceEntity2 service);
+        Task AddAsync(ServiceEntity service);
 
 
         //Gem ændringer i databasen
-        Task SaveChangesAsync();
+        Task UpdateAsync(ServiceEntity service);
 
 
         // Hent Serviceentitet med servicenummer
-        Task<ServiceEntity2?> GetByServiceNumberAsync(int serviceNumber);
+        Task<ServiceEntity?> GetByServiceNumberAsync(int serviceNumber);
 
 
 

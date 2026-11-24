@@ -5,8 +5,8 @@ using Facade;
 using Facade.DTO;
 using Facade.Queries;
 using Domain;
-using Infrastructure.Interfaces2;
 using Infrastructure;
+using Infrastructure.Interfaces;
 
 namespace UseCases;
 
@@ -25,13 +25,13 @@ public class GetServiceByIdUseCase : IGetServiceByIdQuery
     }
 
     // 3 trinsraket
-    public async Task<ShowServiceDto?> ExecuteAsync(Guid serviceid)
+    public async Task<ShowServiceDto?> ExecuteAsync(Guid serviceId)
     {
         //hent entitet
-        var ServiceEntity = await _serviceRepository.GetByIdAsync(serviceid);
+        var serviceEntity = await _serviceRepository.GetByIdAsync(serviceId);
 
         //metode
-        if (ServiceEntity is null)
+        if (serviceEntity is null)
         {
             return null;
         }
@@ -39,11 +39,11 @@ public class GetServiceByIdUseCase : IGetServiceByIdQuery
         // returner
         return new ShowServiceDto
         {
-            Serviceid = ServiceEntity.Serviceid,
-            Servicename = ServiceEntity.Servicename,
-            StandardHourlyRate = ServiceEntity.StandardHourlyRate,
-            StandardDuration = ServiceEntity.StandardDuration,
-            ServiceNumber = ServiceEntity.ServiceNumber
+            ServiceId = serviceEntity.ServiceId,
+            ServiceName = serviceEntity.ServiceName,
+            StandardHourlyRate = serviceEntity.StandardHourlyRate,
+            StandardDuration = serviceEntity.StandardDuration,
+            ServiceNumber = serviceEntity.ServiceNumber
         };
     }
 }

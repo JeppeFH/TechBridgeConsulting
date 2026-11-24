@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Security.Authentication.ExtendedProtection;
 using System.Text;
 using Domain;
-using Infrastructure.Interfaces2;
 using Infrastructure;
 using Facade.DTO;
 using Facade;
 using Facade.Commands;
+using Infrastructure.Interfaces;
 
 namespace UseCases;
 
@@ -30,19 +30,19 @@ public class UpdateServiceUseCase : IUpdateServiceCommand
     public async Task<Guid> ExecuteAsync(UpdateServiceDto dto)
     {
         //trin 1: materialiser (hent entiteten frem)
-        var ServiceEntity = await _ServiceRepository.GetByIdAsync(dto.Serviceid);
+        var serviceEntity = await _ServiceRepository.GetByIdAsync(dto.ServiceId);
 
         //trin 2: forretningslogik (kald entitetens metode)
-        if (ServiceEntity is null)
+        if (serviceEntity is null)
         {
             throw new ArgumentException("ServiceEntiteten har ikke nogle data");
         }
-        ServiceEntity.EditService(dto.Servicename, dto.StandardHourlyRate, dto.StandardDuration, dto.ServiceNumber);
+        serviceEntity.EditService(dto.ServiceName, dto.StandardHourlyRate, dto.StandardDuration, dto.ServiceNumber);
 
         //trin 3: persister (gem ændringen i databasen)
-        await _ServiceRepository.SaveChangesAsync();
+        await _ServiceRepository.UpdateAsync(serviceEntity);
 
-        return dto.Serviceid;
+        return dto.ServiceId;
     }
 
 }

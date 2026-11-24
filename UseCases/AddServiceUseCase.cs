@@ -1,10 +1,11 @@
-using Infrastructure.Interfaces2;
 using Infrastructure;
 using Domain;
 using Facade.Commands;
 using Facade;
 using Facade.DTO;
-
+using Infrastructure.Interfaces;
+using Facade.Commands;
+using Facade.Queries;
 
 namespace UseCases
 {
@@ -31,13 +32,11 @@ namespace UseCases
 
 
             // trin 2: forretningslogik (kald entitetens metode)
-            var newService = new ServiceEntity2(newId, dto.Servicename, dto.StandardHourlyRate, dto.StandardDuration, dto.ServiceNumber);
+            var newService = new ServiceEntity(newId, dto.ServiceName, dto.StandardHourlyRate, dto.StandardDuration, dto.ServiceNumber);
 
 
             // trin 3: persister (gem ændringen i databasen)
             await _serviceRepository.AddAsync(newService);
-
-            await _serviceRepository.SaveChangesAsync();
 
             return newId;
         }

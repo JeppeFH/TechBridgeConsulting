@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Facade.DTO;
 using Facade.Queries;
-using Infrastructure.Interfaces2;
+using Infrastructure.Interfaces;
 
 namespace UseCases;
 
@@ -28,10 +28,10 @@ public class GetServiceByServiceNumberUseCase : IGetServiceByServiceNumberQuery
         public async Task<ShowServiceDto?> ExecuteAsync(int ServiceNumber)
         {
             //hent entitet
-            var ServiceEntity = await _serviceRepository.GetByServiceNumberAsync(ServiceNumber);
+            var serviceEntity = await _serviceRepository.GetByServiceNumberAsync(ServiceNumber);
 
             //metode
-            if (ServiceEntity is null)
+            if (serviceEntity is null)
             {
                 throw new ArgumentException("entiteten er tom");
 
@@ -41,11 +41,11 @@ public class GetServiceByServiceNumberUseCase : IGetServiceByServiceNumberQuery
             // returner
             return new ShowServiceDto
             {
-                Serviceid = ServiceEntity.Serviceid,
-                Servicename = ServiceEntity.Servicename,
-                StandardHourlyRate = ServiceEntity.StandardHourlyRate,
-                StandardDuration = ServiceEntity.StandardDuration,
-                ServiceNumber = ServiceEntity.ServiceNumber
+                ServiceId = serviceEntity.ServiceId,
+                ServiceName = serviceEntity.ServiceName,
+                StandardHourlyRate = serviceEntity.StandardHourlyRate,
+                StandardDuration = serviceEntity.StandardDuration,
+                ServiceNumber = serviceEntity.ServiceNumber
             };
         }
     

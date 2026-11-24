@@ -1,43 +1,55 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Infrastructure.Interfaces2;
 using Domain;
+using Infrastructure.Interfaces;
 using Microsoft.EntityFrameworkCore;
+
+
 
 namespace Infrastructure.Repositories
 {
     public class ServiceRepository : IServiceRepository
     {
         //værktøjet: EF Cores DbContext injiceres via konstruktøren
-        private readonly  AppDbContext _dbContext;
+        private readonly  IDbContextFactory<AppDbContext> _contextFactory;
 
-        public ServiceRepository(AppDbContext dbContext)
+        public ServiceRepository(IDbContextFactory<AppDbContext> dbContext)
         {
-            _dbContext = dbContext;
+            _contextFactory = dbContext;
         }
 
         // 2. Hent en entitet via ID
-        public async Task<ServiceEntity2?> GetByIdAsync(Guid id)
+        public async Task<ServiceEntity?> GetByIdAsync(Guid id)
         {
-            return await _dbContext.Services.FindAsync(id);
+            using AppDbContext context = _contextFactory.CreateDbContext();
+            return await context.Services.FindAsync(id);
+            
         }
 
         // 3. Tilføj ny entitet
-        public async Task AddAsync(ServiceEntity2 service)
+        public async Task AddAsync(ServiceEntity service)
         {
-            await _dbContext.Services.AddAsync(service);
+            using AppDbContext context = _contextFactory.CreateDbContext();
+            await context.Services.AddAsync(service);
+            await context.SaveChangesAsync();
         }
 
         // 4. Gem ændringer i databasen
-        public async Task SaveChangesAsync()
+        public async Task UpdateAsync(ServiceEntity service)
         {
-            await _dbContext.SaveChangesAsync();
+            using AppDbContext context = _contextFactory.CreateDbContext();
+
+            context.Services.Update(service);
+
+            await context.SaveChangesAsync();
         }
 
-        public async Task<ServiceEntity2?> GetByServiceNumberAsync(int serviceNumber)
+        //hent entitet gennem servicenumber
+        public async Task<ServiceEntity?> GetByServiceNumberAsync(int serviceNumber)
         {
-            return await _dbContext.Services.FirstOrDefaultAsync(s => s.ServiceNumber == serviceNumber);
+            using AppDbContext context = _contextFactory.CreateDbContext();
+            return await context.Services.FirstOrDefaultAsync(s => s.ServiceNumber == serviceNumber);
         }
 
     }

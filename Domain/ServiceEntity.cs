@@ -3,10 +3,10 @@ namespace Domain
 
     /* user story: Som administrativ bruger, vil jeg oprette og redigerer ydelser 
     med timepris og standardvarighed, så de kan indgå i en booking og have korrekt prissætning. */
-    public class ServiceEntity2
+    public class ServiceEntity
     {
-        public Guid Serviceid { get; private set; }
-        public string Servicename { get; private set; } 
+        public Guid ServiceId { get; private set; }
+        public string ServiceName { get; private set; } = string.Empty;
         public decimal StandardHourlyRate { get; private set; }
         public decimal StandardDuration { get; private set; }
         public int ServiceNumber { get; private set; } 
@@ -15,21 +15,21 @@ namespace Domain
         //Soft delete/deaktiver metode som erstatning for DeleteAsync til at undgå fejl i databasen - ikke et must have.
         // public bool IsActive { get; private set; } = true;
 
-        private ServiceEntity2()
+        private ServiceEntity()
         {
             // Parameterless constructor for EF Core
         }
 
-        public ServiceEntity2(Guid serviceid, string servicename, decimal standardHourlyRate, decimal standardDuration, int serviceNumber)
+        public ServiceEntity(Guid serviceId, string serviceName, decimal standardHourlyRate, decimal standardDuration, int serviceNumber)
         {
-            if (serviceid == Guid.Empty)
+            if (serviceId == Guid.Empty)
             {
-                throw new ArgumentException("ServiceId må ikke være tom.", nameof(serviceid));
+                throw new ArgumentException("ServiceId må ikke være tom.", nameof(serviceId));
             }
 
-            if (string.IsNullOrWhiteSpace(servicename) )
+            if (string.IsNullOrWhiteSpace(serviceName) )
             {
-                throw new ArgumentException("Servicenavn må ikke være tomt eller kun indeholde mellemrum.", nameof(servicename));
+                throw new ArgumentException("Servicenavn må ikke være tomt eller kun indeholde mellemrum.", nameof(serviceName));
             }
 
             if (standardHourlyRate <= 0 )
@@ -47,8 +47,8 @@ namespace Domain
             }
            
 
-            Serviceid = serviceid; // NewGuid bliver lavet i AddServiceUseCase.cs
-            Servicename = servicename;
+            ServiceId = serviceId; // NewGuid bliver lavet i AddServiceUseCase.cs
+            ServiceName = serviceName;
             StandardHourlyRate = standardHourlyRate;
             StandardDuration = standardDuration;
             ServiceNumber = serviceNumber;
@@ -59,11 +59,11 @@ namespace Domain
       
        
 
-        public void EditService (string newServicenavn, decimal newStandardHourlyRate, decimal newStandardDuration, int newServiceNumber)
+        public void EditService (string newServiceNavn, decimal newStandardHourlyRate, decimal newStandardDuration, int newServiceNumber)
         {
-                if (string.IsNullOrWhiteSpace(newServicenavn))
+                if (string.IsNullOrWhiteSpace(newServiceNavn))
                 {
-                    throw new ArgumentException("Servicenavn må ikke være tomt eller kun indeholde mellemrum.", nameof(newServicenavn));
+                    throw new ArgumentException("Servicenavn må ikke være tomt eller kun indeholde mellemrum.", nameof(newServiceNavn));
                 }
 
                 if (newStandardHourlyRate <= 0)
@@ -80,7 +80,7 @@ namespace Domain
                     throw new ArgumentException("ServiceNumber skal være over 0", nameof(newServiceNumber));
                 }
 
-                Servicename = newServicenavn;   
+                ServiceName = newServiceNavn;   
                 StandardHourlyRate = newStandardHourlyRate;
                 StandardDuration = newStandardDuration;
                 ServiceNumber = newServiceNumber;
