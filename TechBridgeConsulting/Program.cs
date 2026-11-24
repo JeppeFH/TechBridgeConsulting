@@ -1,10 +1,18 @@
+using Infrastructure;
 using TechBridgeConsulting.Components;
+using UseCases;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+string connectionString = builder.Configuration.GetConnectionString("TechBridgeConsulting")
+    ?? throw new InvalidOperationException("Connection string 'TechBridgeConsulting' kunne ikke findes i appsettings.");
+
+builder.Services.AddInfrastructure(connectionString); // Registrer infrastructure 
+builder.Services.AddUseCases(); // Registrer usecases
 
 var app = builder.Build();
 
