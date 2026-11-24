@@ -14,7 +14,8 @@ using UseCases;
 namespace UnitTests;
 
 public class ServiceTest
-{
+
+{   //ServiceEntitetTest
     // HappyPath
     [Fact]
 public void ServiceEntityTest_WithValidArguments()
@@ -44,6 +45,38 @@ public void ServiceEntityTest_WithValidArguments()
 
 
 
+
+
+
+
+    //ServiceEntitetTest
+    //Unhappy Path
+    [Theory]
+    [InlineData(" ", 1111, 3, 2)]
+    [InlineData("Rådgivning", 0, 3, 2)]
+    [InlineData("Rådgivning", 1111, 0, 2)]
+    [InlineData("Rådgivning", 1111, 3, 0)]
+
+    public void ServiceEntityTest_WithUnValidArguments(string name, decimal hourlyRate, decimal duration, int serviceNumber)
+    {
+        Assert.Throws<ArgumentException>(() => new ServiceEntity(Guid.NewGuid(), name, hourlyRate, duration, serviceNumber));
+    }
+
+
+
+
+
+
+
+    // guid unhappypath
+    [Fact]
+    public void GuidEmpty()
+    {
+        var EmptyId = Guid.Empty;
+
+        Assert.Throws<ArgumentException>(() => new ServiceEntity(EmptyId, "Rådgivning", 111m, 3m, 2));
+    }
+    
 }
 
 
