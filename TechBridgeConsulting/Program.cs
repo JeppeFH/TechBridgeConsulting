@@ -1,4 +1,5 @@
 using System.Data;
+using Infrastructure;
 using TechBridgeConsulting.Components;
 using UseCases;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +11,7 @@ using Facade.Queries;
 using UseCases;
 using Infrastructure.Repositories;
 using Infrastructure;
+using UseCases;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +34,12 @@ builder.Services.AddTransient<IAddServiceCommand, AddServiceUseCase>();
 builder.Services.AddTransient<IUpdateServiceCommand, UpdateServiceUseCase>();
 builder.Services.AddTransient<IGetServiceByIdQuery, GetServiceByIdUseCase>();
 builder.Services.AddTransient<IGetServiceByServiceNumberQuery, GetServiceByServiceNumberUseCase>();
+
+string connectionString = builder.Configuration.GetConnectionString("TechBridgeConsulting")
+    ?? throw new InvalidOperationException("Connection string 'TechBridgeConsulting' kunne ikke findes i appsettings.");
+
+builder.Services.AddInfrastructure(connectionString); // Registrer infrastructure 
+builder.Services.AddUseCases(); // Registrer usecases
 
 var app = builder.Build();
 
