@@ -2,12 +2,11 @@ namespace Domain.ValueObjects.Employee;
 
 public record EmployeeName
 {
-    public string FirstName { get; private set; }
-    public string LastName { get; private set; }
+    public string FirstName { get; private set; } = string.Empty;
+    public string LastName { get; private set; } = string.Empty;
 
     public string FullName => $"{FirstName} {LastName}";
 
-    // For EF Core
     private EmployeeName() { }
 
     public EmployeeName(string firstName, string lastName)
@@ -25,5 +24,4 @@ public record EmployeeName
         FirstName = firstName.Trim();
         LastName = lastName.Trim();
     }
-
 }
