@@ -1,7 +1,9 @@
+using Domaim;
 using Domain.Enums;
 public class BookingEntity
 {
     public Guid BookingId { get; private set; }
+    public int BookingNumber { get; private set }
     public Guid CustomerId { get; private set; }
     public DateOnly Date { get; private set; }
     public BookingStatusEnum BookingStatus { get; private set; }
