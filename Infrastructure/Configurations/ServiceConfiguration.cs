@@ -16,7 +16,7 @@ public class ServiceConfiguration : IEntityTypeConfiguration<ServiceEntity>
 
         /* Ydelsesnummer: fortløbende nummer, unikt */
         builder.Property(e => e.ServiceNumber).
-            HasDefaultValueSql("Næste værdi for ydelsesnummer");
+            HasDefaultValueSql("NEXT VALUE FOR ServiceNumbers");
 
         builder.HasIndex(e => e.ServiceNumber).IsUnique();
 
