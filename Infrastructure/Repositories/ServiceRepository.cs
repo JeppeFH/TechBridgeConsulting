@@ -1,56 +1,68 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Domain;
 using Infrastructure.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
+namespace Infrastructure.Repositories;
 
-
-namespace Infrastructure.Repositories
+public class ServiceRepository : IServiceRepository
 {
-    public class ServiceRepository : IServiceRepository
+    private readonly IDbContextFactory<AppDbContext> _contextFactory;
+
+    public ServiceRepository(IDbContextFactory<AppDbContext> contextFactory)
     {
-        //værktøjet: EF Cores DbContext injiceres via konstruktøren
-        private readonly  IDbContextFactory<AppDbContext> _contextFactory;
+        _contextFactory = contextFactory;
+    }
 
-        public ServiceRepository(IDbContextFactory<AppDbContext> dbContext)
+    // Hent en ydelse via ID
+    public async Task<ServiceEntity?> GetByIdAsync(Guid serviceId)
+    {
+        using AppDbContext context = _contextFactory.CreateDbContext();
+
+        return await context.Services
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.ServiceId == serviceId);
+    }
+
+    // Hent alle ydelser
+    public async Task<List<ServiceEntity>> GetAllAsync()
+    {
+        using AppDbContext context = _contextFactory.CreateDbContext();
+
+        return await context.Services
+            .AsNoTracking()
+            .OrderBy(s => s.ServiceNumber)
+            .ToListAsync();
+    }
+
+    // Tilføj ny ydelse
+    public async Task AddAsync(ServiceEntity service)
+    {
+        using AppDbContext context = _contextFactory.CreateDbContext();
+
+        context.Services.Add(service);
+
+        await context.SaveChangesAsync();
+    }
+
+    // Opdaterer ydelse
+    public async Task UpdateAsync(ServiceEntity service)
+    {
+        using AppDbContext context = _contextFactory.CreateDbContext();
+
+        ServiceEntity? existing = await context.Services
+            .FirstOrDefaultAsync(s => s.ServiceId == service.ServiceId);
+
+        if (existing is null)
         {
-            _contextFactory = dbContext;
+            throw new InvalidOperationException("Ydelsen findes ikke.");
         }
 
-        // 2. Hent en entitet via ID
-        public async Task<ServiceEntity?> GetByIdAsync(Guid id)
-        {
-            using AppDbContext context = _contextFactory.CreateDbContext();
-            return await context.Services.FindAsync(id);
-            
-        }
+        existing.EditService(
+            service.ServiceName,
+            service.StandardHourlyRate,
+            service.StandardDuration
+            );
 
-        // 3. Tilføj ny entitet
-        public async Task AddAsync(ServiceEntity service)
-        {
-            using AppDbContext context = _contextFactory.CreateDbContext();
-            await context.Services.AddAsync(service);
-            await context.SaveChangesAsync();
-        }
-
-        // 4. Gem ændringer i databasen
-        public async Task UpdateAsync(ServiceEntity service)
-        {
-            using AppDbContext context = _contextFactory.CreateDbContext();
-
-            context.Services.Update(service);
-
-            await context.SaveChangesAsync();
-        }
-
-        //hent entitet gennem servicenumber
-        public async Task<ServiceEntity?> GetByServiceNumberAsync(int serviceNumber)
-        {
-            using AppDbContext context = _contextFactory.CreateDbContext();
-            return await context.Services.FirstOrDefaultAsync(s => s.ServiceNumber == serviceNumber);
-        }
-
+        await context.SaveChangesAsync();
     }
 }

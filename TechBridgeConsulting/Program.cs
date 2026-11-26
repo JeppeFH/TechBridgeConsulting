@@ -1,28 +1,12 @@
-using System.Data;
-using Infrastructure;
 using TechBridgeConsulting.Components;
+using Infrastructure;
 using UseCases;
-using Microsoft.EntityFrameworkCore;
-using Facade;
-using Facade.Commands;
-using Facade.DTO;
-using Facade.Queries;
-using UseCases;
-using Infrastructure.Repositories;
-using Infrastructure.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
-
-
-
-/* - Tilføjet af Sandra */
-// 3. forbind interfaces og repository
-builder.Services.AddScoped<IServiceRepository, ServiceRepository>();
-
 
 string connectionString = builder.Configuration.GetConnectionString("TechBridgeConsulting")
     ?? throw new InvalidOperationException("Connection string 'TechBridgeConsulting' kunne ikke findes i appsettings.");
@@ -33,9 +17,6 @@ builder.Services.AddUseCases(); // Registrer usecases
 var app = builder.Build();
 
 app.UseStaticFiles();
-
-
-
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

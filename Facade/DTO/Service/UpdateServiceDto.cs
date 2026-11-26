@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Facade.DTO;
+namespace Facade.DTO.Service;
 
 public class UpdateServiceDto
 {
@@ -10,6 +6,4 @@ public class UpdateServiceDto
     public string ServiceName { get; set; } = string.Empty;
     public decimal StandardHourlyRate { get; set; }
     public decimal StandardDuration { get; set; }
-    public int ServiceNumber { get; set; }
-
 }

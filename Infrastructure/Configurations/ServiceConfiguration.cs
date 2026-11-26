@@ -4,9 +4,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Infrastructure.Configurations;
 
-/* Note til Sandra: Jeg har tilføjet lidt til denne så den fungerer
- * til kompetencer for medarbejder, men ved ikke om du har flere properties
- som skal tilføjes (du kan bare slette denne besked når du comitter dit)*/
 public class ServiceConfiguration : IEntityTypeConfiguration<ServiceEntity>
 {
     public void Configure(EntityTypeBuilder<ServiceEntity> builder)
@@ -16,7 +13,7 @@ public class ServiceConfiguration : IEntityTypeConfiguration<ServiceEntity>
 
         /* Ydelsesnummer: fortløbende nummer, unikt */
         builder.Property(e => e.ServiceNumber).
-            HasDefaultValueSql("Næste værdi for ydelsesnummer");
+            HasDefaultValueSql("NEXT VALUE FOR ServiceNumbers");
 
         builder.HasIndex(e => e.ServiceNumber).IsUnique();
 
