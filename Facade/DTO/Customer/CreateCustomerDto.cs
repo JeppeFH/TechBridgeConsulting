@@ -1,4 +1,4 @@
-namespace Facade.DTO
+namespace Facade.DTO.Customer
 {
     public class CreateCustomerDto
     {

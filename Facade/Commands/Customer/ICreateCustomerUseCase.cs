@@ -1,6 +1,6 @@
-using Facade.DTO;
+using Facade.DTO.Customer;
 
-namespace Facade.Commands;
+namespace Facade.Commands.Customer;
 
 public interface ICreateCustomerUseCase
 {

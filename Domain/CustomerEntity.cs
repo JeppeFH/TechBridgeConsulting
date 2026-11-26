@@ -21,7 +21,7 @@ public class CustomerEntity
     public string TelephoneNumber { get; private set; } = null!;
 
     public string? Notes { get; private set; }
-    public CustomerAddressValueObject Address { get; private set; }
+    public CustomerAddressValueObject Address { get; private set; } = null!;
     public LoyaltyLevelEnum LoyaltyLevel { get; private set; }
 
     private CustomerEntity()
@@ -41,7 +41,7 @@ public class CustomerEntity
         ChangeContactPerson(contactPerson);
         ChangeEmail(email);
         ChangeTelephoneNumber(telephoneNumber);
-        Notes = notes;
+        ChangeNotes(notes);
         ChangeAddress(address);
         LoyaltyLevel = LoyaltyLevelEnum.None;
     }
@@ -53,7 +53,7 @@ public class CustomerEntity
             throw new ArgumentException("Firmanavn skal udfyldes.", nameof(companyName));
         }
 
-        CompanyName = companyName;
+        CompanyName = companyName.Trim();
     }
 
     public void ChangeFoundingDate(DateOnly foundingDate)
@@ -78,6 +78,8 @@ public class CustomerEntity
             throw new ArgumentException("CVR-nummer skal udfyldes.", nameof(cvrNumber));
         }
 
+        cvrNumber = cvrNumber.Trim();
+
         if (cvrNumber.Length != 8)
         {
             throw new ArgumentException("CVR-nummer skal indeholde 8 cifre.", nameof(cvrNumber));
@@ -98,7 +100,7 @@ public class CustomerEntity
             throw new ArgumentException("Kontaktperson skal udfyldes.", nameof(contactPerson));
         }
 
-        ContactPerson = contactPerson;
+        ContactPerson = contactPerson.Trim();
     }
 
     public void ChangeEmail(string email)
@@ -113,7 +115,7 @@ public class CustomerEntity
             throw new ArgumentException("Ugyldig email-adresse.", nameof(email));
         }
 
-        Email = email;
+        Email = email.Trim();
     }
 
     public void ChangeTelephoneNumber(string telephoneNumber)
@@ -122,6 +124,8 @@ public class CustomerEntity
         {
             throw new ArgumentException("Telefonnummer skal udfyldes.", nameof(telephoneNumber));
         }
+
+        telephoneNumber = telephoneNumber.Trim();
 
         if (!telephoneNumber.All(char.IsDigit))
         {
@@ -134,6 +138,12 @@ public class CustomerEntity
         }
 
         TelephoneNumber = telephoneNumber;
+    }
+
+    public void ChangeNotes(string? notes)
+    {
+        Notes = string.IsNullOrWhiteSpace(notes)
+            ? null : notes.Trim();
     }
 
     public void ChangeAddress(CustomerAddressValueObject address)
