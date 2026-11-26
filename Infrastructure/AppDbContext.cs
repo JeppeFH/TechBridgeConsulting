@@ -8,7 +8,6 @@ public class AppDbContext : DbContext
     public DbSet<EmployeeEntity> Employees => Set<EmployeeEntity>();
     public DbSet<ServiceEntity> Services => Set<ServiceEntity>();
     public DbSet<CustomerEntity> Customers => Set<CustomerEntity>();
-    /* public DbSet<ProductEntity> Products => Set<ProductEntity>(); */
 
     public AppDbContext(DbContextOptions<AppDbContext> options)
         : base(options)
@@ -18,6 +17,7 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasSequence<int>("EmployeeNumbers").StartsAt(1001).IncrementsBy(1);
+        modelBuilder.HasSequence<int>("ServiceNumbers").StartsAt(1).IncrementsBy(1);
 
         modelBuilder.HasSequence<int>("CustomerNumbers").StartsAt(2001).IncrementsBy(1);
 

@@ -13,7 +13,7 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<EmployeeEntity>
 
         /* Medarbejdernummer: fortløbende nummer, unikt */
         builder.Property(e => e.EmployeeNumber).
-            HasDefaultValueSql("Næste værdi for Medarbejdernummer");
+            HasDefaultValueSql("NEXT VALUE FOR EmployeeNumbers");
 
         builder.HasIndex(e => e.EmployeeNumber).IsUnique();
 
