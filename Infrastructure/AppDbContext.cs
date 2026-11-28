@@ -7,7 +7,7 @@ public class AppDbContext : DbContext
 {
     public DbSet<EmployeeEntity> Employees => Set<EmployeeEntity>();
     public DbSet<ServiceEntity> Services => Set<ServiceEntity>();
-    /* public DbSet<CustomerEntity> Customers => Set<CustomerEntity>(); */
+    public DbSet<CustomerEntity> Customers => Set<CustomerEntity>();
 
     public AppDbContext(DbContextOptions<AppDbContext> options)
         : base(options)
@@ -18,6 +18,8 @@ public class AppDbContext : DbContext
     {
         modelBuilder.HasSequence<int>("EmployeeNumbers").StartsAt(1001).IncrementsBy(1);
         modelBuilder.HasSequence<int>("ServiceNumbers").StartsAt(1).IncrementsBy(1);
+
+        modelBuilder.HasSequence<int>("CustomerNumbers").StartsAt(1001).IncrementsBy(1);
 
         /* Finder alle IEntityTypeConfiguration-klasser i Infrastructure */
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
