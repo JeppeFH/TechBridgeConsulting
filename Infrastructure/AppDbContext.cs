@@ -19,7 +19,7 @@ public class AppDbContext : DbContext
         modelBuilder.HasSequence<int>("EmployeeNumbers").StartsAt(1001).IncrementsBy(1);
         modelBuilder.HasSequence<int>("ServiceNumbers").StartsAt(1).IncrementsBy(1);
 
-        modelBuilder.HasSequence<int>("CustomerNumbers").StartsAt(2001).IncrementsBy(1);
+        modelBuilder.HasSequence<int>("CustomerNumbers").StartsAt(1001).IncrementsBy(1);
 
         /* Finder alle IEntityTypeConfiguration-klasser i Infrastructure */
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);

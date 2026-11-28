@@ -15,14 +15,14 @@ public class CustomerRepository : ICustomerRepository
 
     /* Alle metoder er async, og returnere en Task. Await gør at programmet venter på databasen 
        uden at blokere serveren imens */
-    public async Task<CustomerEntity?> GetById(Guid CustomerId)
+    public async Task<CustomerEntity?> GetById(Guid customerId)
     {
         /* CreateDbContext() laver en ny context til hver metode, 
          using lukker den automatisk, når metoden er færdig så forbindelsen til databasen frigives. */
         using AppDbContext context = _contextFactory.CreateDbContext();
         return await context.Customers
             .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Id == CustomerId);
+            .FirstOrDefaultAsync(c => c.CustomerId == customerId);
     }
 
     public async Task<List<CustomerEntity>> GetAll()
@@ -44,15 +44,17 @@ public class CustomerRepository : ICustomerRepository
     public async Task Update(CustomerEntity customer)
     {
         using AppDbContext context = _contextFactory.CreateDbContext();
+
         /* Henter den gemte kunde, contexten husker adressen.  */
         CustomerEntity? existing = await context.Customers
-            .Include(c => c.Address)
-            .FirstOrDefaultAsync(c => c.Id == customer.Id);
+            .FirstOrDefaultAsync(c => c.CustomerId == customer.CustomerId);
+
         /* Hvis kunde ikke findes, (f.eks. slettet imens), stop opdatering */
         if (existing is null)
         {
             throw new InvalidOperationException("Kunden findes ikke.");
         }
+
         /* Overfører de nye værdier fra kunde (customer) til existing */
         existing.ChangeCompanyName(customer.CompanyName);
         existing.ChangeFoundingDate(customer.FoundingDate);
@@ -62,12 +64,8 @@ public class CustomerRepository : ICustomerRepository
         existing.ChangeTelephoneNumber(customer.TelephoneNumber);
         existing.ChangeNotes(customer.Notes);
         existing.ChangeAddress(customer.Address);
+
         /* Context sammenligner existing med det den husker og gemmer kun forskellen  */
         await context.SaveChangesAsync();
     }
-
-
-
-  
-    
 }

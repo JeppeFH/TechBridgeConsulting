@@ -21,7 +21,7 @@ public class CreateCustomerUseCase : ICreateCustomerUseCase
         //Sikrer at dto'en ikke er null
         ArgumentNullException.ThrowIfNull(dto);
 
-        var adress = new CustomerAddressValueObject(
+        CustomerAddressValueObject address = new CustomerAddressValueObject(
             dto.Street,
             dto.HouseNumber,
             dto.PostalCode,
@@ -36,12 +36,12 @@ public class CreateCustomerUseCase : ICreateCustomerUseCase
         dto.Email,
         dto.TelephoneNumber,
         dto.Notes,
-        adress
+        address
         );
 
-    await _customerRepository.Add(customer);
+        await _customerRepository.Add(customer);
 
-        return customer.Id;
+        return customer.CustomerId;
     }
 }
 

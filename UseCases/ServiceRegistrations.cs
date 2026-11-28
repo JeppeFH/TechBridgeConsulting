@@ -25,6 +25,7 @@ public static class ServiceRegistrations
         /* Kunder */
 
 
+
         /* Ydelser */
         services.AddScoped<ICreateServiceUseCase, CreateServiceUseCase>();
         services.AddScoped<IUpdateServiceUseCase, UpdateServiceUseCase>();

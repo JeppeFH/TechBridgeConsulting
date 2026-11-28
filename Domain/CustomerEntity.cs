@@ -6,7 +6,7 @@ namespace Domain;
 //Aggregate Root
 public class CustomerEntity
 {
-    public Guid Id { get; private set; }
+    public Guid CustomerId { get; private set; }
 
     public int CustomerNumber { get; private set; }
     public string CompanyName { get; private set; } = null!;
@@ -22,7 +22,6 @@ public class CustomerEntity
 
     public string? Notes { get; private set; }
     public CustomerAddressValueObject Address { get; private set; } = null!;
-    public LoyaltyLevelEnum LoyaltyLevel { get; private set; }
 
     private CustomerEntity()
     {
@@ -34,7 +33,7 @@ public class CustomerEntity
         CustomerAddressValueObject address)
     {
 
-        Id = Guid.NewGuid();
+        CustomerId = Guid.NewGuid();
         ChangeCompanyName(companyName);
         ChangeFoundingDate(foundingDate);
         ChangeCvrNumber(cvrNumber);
@@ -43,7 +42,6 @@ public class CustomerEntity
         ChangeTelephoneNumber(telephoneNumber);
         ChangeNotes(notes);
         ChangeAddress(address);
-        LoyaltyLevel = LoyaltyLevelEnum.None;
     }
 
     public void ChangeCompanyName(string companyName)
