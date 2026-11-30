@@ -1,14 +1,14 @@
+using Microsoft.Extensions.DependencyInjection;
+
 using Facade.Commands.Employee;
 using Facade.Queries.Employee;
 using UseCases.Commands.Employee;
 using UseCases.Queries.Employee;
 
-using Facade.Commands.Product;
-using Facade.Queries.Product;
-using UseCases.Commands.Product;
-using UseCases.Queries.Product;
-
-using Microsoft.Extensions.DependencyInjection;
+using UseCases.Commands.Service;
+using UseCases.Queries.Service;
+using Facade.Commands.Service;
+using Facade.Queries.Service;
 
 namespace UseCases;
 
@@ -24,13 +24,16 @@ public static class ServiceRegistrations
 
         /* Kunder */
 
+
+
         /* Ydelser */
+        services.AddScoped<ICreateServiceUseCase, CreateServiceUseCase>();
+        services.AddScoped<IUpdateServiceUseCase, UpdateServiceUseCase>();
+        services.AddScoped<IGetServiceByIdQuery, GetServiceByIdQuery>();
+        services.AddScoped<IGetAllServicesQuery, GetAllServicesQuery>(); 
 
         /* Produkter */
-        services.AddScoped<ICreateProductUseCase, CreateProductUseCase>();
-        services.AddScoped<IUpdateProductUseCase, UpdateProductUseCase>();
-        services.AddScoped<IGetAllProductsQuery, GetAllProductsQuery>();
-        services.AddScoped<IGetProductByIdQuery, GetProductByIdQuery>();
+
 
         return services;
     }

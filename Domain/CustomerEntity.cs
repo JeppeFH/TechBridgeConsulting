@@ -1,149 +1,156 @@
 using Domain.Enums;
 using Domain.ValueObjects.Customer;
 
-namespace Domain
+namespace Domain;
+
+//Aggregate Root
+public class CustomerEntity
 {
-    //Aggregate Root
-    public class CustomerEntity
+    public Guid CustomerId { get; private set; }
+
+    public int CustomerNumber { get; private set; }
+    public string CompanyName { get; private set; } = null!;
+
+    public DateOnly FoundingDate { get; private set; }
+
+    public string CvrNumber { get; private set; } = null!;
+
+    public string ContactPerson { get; private set; } = null!;
+
+    public string Email { get; private set; } = null!;
+    public string TelephoneNumber { get; private set; } = null!;
+
+    public string? Notes { get; private set; }
+    public CustomerAddressValueObject Address { get; private set; } = null!;
+
+    private CustomerEntity()
     {
-        public Guid Id { get; private set; }
 
-        public int CustomerNumber { get; private set; }
-        public string CompanyName { get; private set; } = null!;
+    }
 
-        public DateOnly FoundingDate { get; private set; }
+    public CustomerEntity(string companyName, DateOnly foundingDate, string cvrNumber, 
+        string contactPerson, string email, string telephoneNumber, string? notes, 
+        CustomerAddressValueObject address)
+    {
 
-        public string CvrNumber { get; private set; } = null!;
+        CustomerId = Guid.NewGuid();
+        ChangeCompanyName(companyName);
+        ChangeFoundingDate(foundingDate);
+        ChangeCvrNumber(cvrNumber);
+        ChangeContactPerson(contactPerson);
+        ChangeEmail(email);
+        ChangeTelephoneNumber(telephoneNumber);
+        ChangeNotes(notes);
+        ChangeAddress(address);
+    }
 
-        public string ContactPerson { get; private set; } = null!;
-
-        public string Email { get; private set; } = null!;
-        public string TelephoneNumber { get; private set; } = null!;
-
-        public string? Notes { get; private set; }
-        public CustomerAddressValueObject Address { get; private set; }
-        public LoyaltyLevelEnum LoyaltyLevel { get; private set; }
-
-        private CustomerEntity()
+    public void ChangeCompanyName(string companyName)
+    {
+        if (string.IsNullOrWhiteSpace(companyName))
         {
-
+            throw new ArgumentException("Firmanavn skal udfyldes.", nameof(companyName));
         }
 
-        public CustomerEntity(string companyName, DateOnly foundingDate, string cvrNumber, 
-            string contactPerson, string email, string telephoneNumber, string? notes, 
-            CustomerAddressValueObject address)
-        {
+        CompanyName = companyName.Trim();
+    }
 
-            Id = Guid.NewGuid();
-            ChangeCompanyName(companyName);
-            ChangeFoundingDate(foundingDate);
-            ChangeCvrNumber(cvrNumber);
-            ChangeContactPerson(contactPerson);
-            ChangeEmail(email);
-            ChangeTelephoneNumber(telephoneNumber);
-            Notes = notes;
-            ChangeAddress(address);
-            LoyaltyLevel = LoyaltyLevelEnum.None;
+    public void ChangeFoundingDate(DateOnly foundingDate)
+    {
+        if (foundingDate == default)
+        {
+            throw new ArgumentException("Etableringsdato skal udfyldes.", nameof(foundingDate));
         }
 
-        public void ChangeCompanyName(string companyName)
+        if (foundingDate > DateOnly.FromDateTime(DateTime.Now))
         {
-            if (string.IsNullOrWhiteSpace(companyName))
-            {
-                throw new ArgumentException("Firmanavn skal udfyldes.", nameof(companyName));
-            }
-
-            CompanyName = companyName;
+            throw new ArgumentException("Etableringsdato kan ikke være i fremtiden.", nameof(foundingDate));
         }
 
-        public void ChangeFoundingDate(DateOnly foundingDate)
+        FoundingDate = foundingDate;
+    }
+
+    public void ChangeCvrNumber(string cvrNumber)
+    {
+        if (string.IsNullOrWhiteSpace(cvrNumber))
         {
-            if (foundingDate == default)
-            {
-                throw new ArgumentException("Etableringsdato skal udfyldes.", nameof(foundingDate));
-            }
-
-            if (foundingDate > DateOnly.FromDateTime(DateTime.Now))
-            {
-                throw new ArgumentException("Etableringsdato kan ikke være i fremtiden.", nameof(foundingDate));
-            }
-
-            FoundingDate = foundingDate;
+            throw new ArgumentException("CVR-nummer skal udfyldes.", nameof(cvrNumber));
         }
 
-        public void ChangeCvrNumber(string cvrNumber)
+        cvrNumber = cvrNumber.Trim();
+
+        if (cvrNumber.Length != 8)
         {
-            if (string.IsNullOrWhiteSpace(cvrNumber))
-            {
-                throw new ArgumentException("CVR-nummer skal udfyldes.", nameof(cvrNumber));
-            }
-
-            if (cvrNumber.Length != 8)
-            {
-                throw new ArgumentException("CVR-nummer skal indeholde 8 cifre.", nameof(cvrNumber));
-            }
-
-            if (!cvrNumber.All(char.IsDigit))
-            {
-                throw new ArgumentException("CVR-nummer må kun indeholde tal.", nameof(cvrNumber));
-            }
-
-            CvrNumber = cvrNumber;
+            throw new ArgumentException("CVR-nummer skal indeholde 8 cifre.", nameof(cvrNumber));
         }
 
-        public void ChangeContactPerson(string contactPerson)
+        if (!cvrNumber.All(char.IsDigit))
         {
-            if (string.IsNullOrWhiteSpace(contactPerson))
-            {
-                throw new ArgumentException("Kontaktperson skal udfyldes.", nameof(contactPerson));
-            }
-
-            ContactPerson = contactPerson;
+            throw new ArgumentException("CVR-nummer må kun indeholde tal.", nameof(cvrNumber));
         }
 
-        public void ChangeEmail(string email)
+        CvrNumber = cvrNumber;
+    }
+
+    public void ChangeContactPerson(string contactPerson)
+    {
+        if (string.IsNullOrWhiteSpace(contactPerson))
         {
-            if (string.IsNullOrWhiteSpace(email))
-            {
-                throw new ArgumentException("Email skal udfyldes.", nameof(email));
-            }
-
-            if (!email.Contains("@"))
-            {
-                throw new ArgumentException("Ugyldig email-adresse.", nameof(email));
-            }
-
-            Email = email;
+            throw new ArgumentException("Kontaktperson skal udfyldes.", nameof(contactPerson));
         }
 
-        public void ChangeTelephoneNumber(string telephoneNumber)
+        ContactPerson = contactPerson.Trim();
+    }
+
+    public void ChangeEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
         {
-            if (string.IsNullOrWhiteSpace(telephoneNumber))
-            {
-                throw new ArgumentException("Telefonnummer skal udfyldes.", nameof(telephoneNumber));
-            }
-
-            if (!telephoneNumber.All(char.IsDigit))
-            {
-                throw new ArgumentException("Telefonnummer må kun indeholde tal.", nameof(telephoneNumber));
-            }
-
-            if (telephoneNumber.Length != 8)
-            {
-                throw new ArgumentException("Telefonnummer skal indeholde 8 cifre.", nameof(telephoneNumber));
-            }
-
-            TelephoneNumber = telephoneNumber;
+            throw new ArgumentException("Email skal udfyldes.", nameof(email));
         }
 
-        public void ChangeAddress(CustomerAddressValueObject address)
+        if (!email.Contains("@"))
         {
-            if (address == null)
-            {
-                throw new ArgumentNullException(nameof(address), "Adresse skal udfyldes.");
-            }
-
-            Address = address;
+            throw new ArgumentException("Ugyldig email-adresse.", nameof(email));
         }
+
+        Email = email.Trim();
+    }
+
+    public void ChangeTelephoneNumber(string telephoneNumber)
+    {
+        if (string.IsNullOrWhiteSpace(telephoneNumber))
+        {
+            throw new ArgumentException("Telefonnummer skal udfyldes.", nameof(telephoneNumber));
+        }
+
+        telephoneNumber = telephoneNumber.Trim();
+
+        if (!telephoneNumber.All(char.IsDigit))
+        {
+            throw new ArgumentException("Telefonnummer må kun indeholde tal.", nameof(telephoneNumber));
+        }
+
+        if (telephoneNumber.Length != 8)
+        {
+            throw new ArgumentException("Telefonnummer skal indeholde 8 cifre.", nameof(telephoneNumber));
+        }
+
+        TelephoneNumber = telephoneNumber;
+    }
+
+    public void ChangeNotes(string? notes)
+    {
+        Notes = string.IsNullOrWhiteSpace(notes)
+            ? null : notes.Trim();
+    }
+
+    public void ChangeAddress(CustomerAddressValueObject address)
+    {
+        if (address == null)
+        {
+            throw new ArgumentNullException(nameof(address), "Adresse skal udfyldes.");
+        }
+
+        Address = address;
     }
 }
