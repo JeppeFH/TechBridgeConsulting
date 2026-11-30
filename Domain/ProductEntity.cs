@@ -3,6 +3,7 @@ namespace Domain;
 public class ProductEntity
 {
     public Guid ProductId { get; private set; }
+    public int ProductNumber { get; private set; }
     public string Name { get; private set; } = null!;
     public decimal Price { get; private set; }
 

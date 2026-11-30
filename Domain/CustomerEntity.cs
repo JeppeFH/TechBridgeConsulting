@@ -1,9 +1,6 @@
-using Domain.Enums;
 using Domain.ValueObjects.Customer;
 
 namespace Domain;
-
-//Aggregate Root
 public class CustomerEntity
 {
     public Guid CustomerId { get; private set; }
@@ -23,10 +20,7 @@ public class CustomerEntity
     public string? Notes { get; private set; }
     public CustomerAddressValueObject Address { get; private set; } = null!;
 
-    private CustomerEntity()
-    {
-
-    }
+    private CustomerEntity() { }
 
     public CustomerEntity(string companyName, DateOnly foundingDate, string cvrNumber, 
         string contactPerson, string email, string telephoneNumber, string? notes, 

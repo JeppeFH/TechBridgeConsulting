@@ -4,6 +4,6 @@ namespace Facade.Queries.Employee;
 
 public interface IGetEmployeeByIdQuery
 {
-    /* ! (returnere intet hvis medarbejder ikke findes.) */
+    /* ! (Returnerer intet hvis medarbejder ikke findes.) */
     Task<EmployeeDto?> Execute(Guid employeeId);
 }
