@@ -1,7 +1,7 @@
 using Domain.Discounts.Loyalty;
 using Domain.Enums;
 
-namespace UnitTests.Discounts.Loyalty;
+namespace UnitTests.Discounts;
 
 public class LoyaltyPolicyTests
 {
