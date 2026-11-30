@@ -18,7 +18,7 @@ public static class LoyaltyPolicy
     {
         if (completedBookings < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(completedBookings), "Antal færdige bookinger kan ikke være negativ.");
+            throw new ArgumentOutOfRangeException(nameof(completedBookings), "Antal færdige bookinger kan ikke være negativt.");
         }
 
         if (completedBookings >= GoldLevel)
