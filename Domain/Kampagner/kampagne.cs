@@ -11,56 +11,56 @@ namespace Domain.Kampagner;
 public class Kampagne
 {
     public Guid KampagneId { get; private set; }
-    public string Type { get; private set; }
+    public CampaignType Type { get; private set; }
     public DateOnly StartDate { get; private set; }
     public DateOnly EndDate { get; private set; }
     public decimal DiscountPercentage { get; private set; }
-    public List<ServiceEntity> ServiceList { get; private set; } = new();
+    public List<Guid> ServiceIds { get; private set; } = new();
 
 
     private Kampagne()
     {
     }
 
-    public Kampagne(Guid kampagneId, string type, DateOnly startDate, DateOnly endDate, decimal discountPercentage, List<ServiceEntity> serviceList)
+    public Kampagne(Guid kampagneId, CampaignType type, DateOnly startDate, DateOnly endDate, decimal discountPercentage, List<Guid> serviceIds)
     {
         if (kampagneId == Guid.Empty)
         {
             throw new ArgumentException("kampagneID må ikke være tomt");
         }
 
-        ArgumentExceptions(type, startDate, endDate, discountPercentage, serviceList);
+        ArgumentExceptions(type, startDate, endDate, discountPercentage, serviceIds);
 
         KampagneId = kampagneId;
         Type = type;
         StartDate = startDate;
         EndDate = endDate;
         DiscountPercentage = discountPercentage;
-        ServiceList = serviceList;
+        ServiceIds = serviceIds;
         
 
     }
 
 
-    public void EditCampaign(string type, DateOnly startDate, DateOnly endDate, decimal discountPercentage, List<ServiceEntity> serviceList)
+    public void EditCampaign(string type, DateOnly startDate, DateOnly endDate, decimal discountPercentage, List<Guid> serviceIds)
     {
-        ArgumentExceptions(type, startDate, endDate, discountPercentage, serviceList);
+        ArgumentExceptions(type, startDate, endDate, discountPercentage, serviceIds);
 
         Type = type;
         StartDate = startDate;
         EndDate = endDate;
         DiscountPercentage = discountPercentage;
-        ServiceList = serviceList;
+        ServiceIds = serviceIds;
 
     }
 
 
-    public void ArgumentExceptions(string type, DateOnly startDate, DateOnly endDate, decimal discountPercentage, List<ServiceEntity> serviceList)
+    public void ArgumentExceptions(string type, DateOnly startDate, DateOnly endDate, decimal discountPercentage, List<Guid> serviceIds)
     {
 
-        if (string.IsNullOrWhiteSpace(type))
+        if (type != Type)
         {
-            throw new ArgumentException("typen må ikke være null eller whitespace");
+            throw new ArgumentException("typen skal være en sæson");
         }
 
         if (startDate == default)
@@ -83,7 +83,7 @@ public class Kampagne
             throw new ArgumentException("kampagne rabatten må ikke være 0 eller over 100% ");
         }
 
-        if (serviceList is null || serviceList.Count == 0)
+        if (serviceIds is null || serviceIds.Count == 0)
         {
             throw new ArgumentException("enten findes listen ikke, eller også er den tom");
         }
@@ -106,6 +106,14 @@ public class Kampagne
             return false;
         }
         
+    }
+
+    public bool IsThisCamapaignValidForThisService()
+    {
+        if (Kampagne.IsActiveOn(bookingDato) && Kampagne.AplliesToService(valgtServiceId))
+        {
+            return
+        }
     }
 
 }
