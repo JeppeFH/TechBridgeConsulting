@@ -19,7 +19,7 @@ public class CampaignEntity
     public DateOnly EndDate { get; private set; }
     public decimal DiscountPercentage { get; private set; }
     private readonly List<CampaignService> _services = new List<CampaignService>();
-    public IReadOnlyCollection<CampaignService> Services => _services.AsReadOnly(); 
+    public IReadOnlyCollection<CampaignService> Services => _services.AsReadOnly();  
 
 
 
