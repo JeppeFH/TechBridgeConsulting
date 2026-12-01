@@ -132,7 +132,7 @@ public class CampaignEntity
     }
 
     // tjek om kampagnen gælder for den valgte service
-    public bool IsThisCamapaignValidForThisService(DateOnly bookingDato, Guid serviceId)
+    public bool IsThisCampaignValidForThisService(DateOnly bookingDato, Guid serviceId)
     {
 
        if (bookingDato == default)
