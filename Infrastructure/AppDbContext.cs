@@ -22,4 +22,7 @@ public class AppDbContext : DbContext
         /* Finder alle IEntityTypeConfiguration-klasser i Infrastructure */
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
+
+    // DbSet for CampaignEntity
+    public DbSet<CampaignEntity> Campaigns => Set<CampaignEntity>();
 }
