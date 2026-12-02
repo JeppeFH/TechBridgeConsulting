@@ -1,30 +1,24 @@
+using Domain.ValueObjects.Shared;
 using Domain.ValueObjects.Customer;
 
 namespace Domain;
 public class CustomerEntity
 {
     public Guid CustomerId { get; private set; }
-
     public int CustomerNumber { get; private set; }
     public string CompanyName { get; private set; } = null!;
-
     public DateOnly FoundingDate { get; private set; }
-
     public string CvrNumber { get; private set; } = null!;
-
     public string ContactPerson { get; private set; } = null!;
-
-    public string Email { get; private set; } = null!;
-    public string TelephoneNumber { get; private set; } = null!;
-
-    public string? Notes { get; private set; }
-    public CustomerAddressValueObject Address { get; private set; } = null!;
+    public VOContactInfo ContactInfo { get; private set; } = null!;
+    public VOCustomerAddress Address { get; private set; } = null!;
+    public string? Notes { get; private set; } = null!;
 
     private CustomerEntity() { }
 
     public CustomerEntity(string companyName, DateOnly foundingDate, string cvrNumber, 
-        string contactPerson, string email, string telephoneNumber, string? notes, 
-        CustomerAddressValueObject address)
+        string contactPerson, VOContactInfo contactInfo, string? notes, 
+        VOCustomerAddress address)
     {
 
         CustomerId = Guid.NewGuid();
@@ -32,8 +26,7 @@ public class CustomerEntity
         ChangeFoundingDate(foundingDate);
         ChangeCvrNumber(cvrNumber);
         ChangeContactPerson(contactPerson);
-        ChangeEmail(email);
-        ChangeTelephoneNumber(telephoneNumber);
+        ChangeContactInfo(contactInfo);
         ChangeNotes(notes);
         ChangeAddress(address);
     }
@@ -95,42 +88,11 @@ public class CustomerEntity
         ContactPerson = contactPerson.Trim();
     }
 
-    public void ChangeEmail(string email)
+    public void ChangeContactInfo(VOContactInfo contactInfo)
     {
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            throw new ArgumentException("Email skal udfyldes.", nameof(email));
-        }
-
-        if (!email.Contains("@"))
-        {
-            throw new ArgumentException("Ugyldig email-adresse.", nameof(email));
-        }
-
-        Email = email.Trim();
-    }
-
-    public void ChangeTelephoneNumber(string telephoneNumber)
-    {
-        if (string.IsNullOrWhiteSpace(telephoneNumber))
-        {
-            throw new ArgumentException("Telefonnummer skal udfyldes.", nameof(telephoneNumber));
-        }
-
-        telephoneNumber = telephoneNumber.Trim();
-
-        if (!telephoneNumber.All(char.IsDigit))
-        {
-            throw new ArgumentException("Telefonnummer må kun indeholde tal.", nameof(telephoneNumber));
-        }
-
-        if (telephoneNumber.Length != 8)
-        {
-            throw new ArgumentException("Telefonnummer skal indeholde 8 cifre.", nameof(telephoneNumber));
-        }
-
-        TelephoneNumber = telephoneNumber;
-    }
+        ArgumentNullException.ThrowIfNull(contactInfo);
+        ContactInfo = contactInfo;
+    } 
 
     public void ChangeNotes(string? notes)
     {
@@ -138,7 +100,7 @@ public class CustomerEntity
             ? null : notes.Trim();
     }
 
-    public void ChangeAddress(CustomerAddressValueObject address)
+    public void ChangeAddress(VOCustomerAddress address)
     {
         if (address == null)
         {

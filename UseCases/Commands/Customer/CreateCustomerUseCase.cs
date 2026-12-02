@@ -1,5 +1,6 @@
 using Domain;
 using Domain.ValueObjects.Customer;
+using Domain.ValueObjects.Shared;
 using Facade.Commands.Customer;
 using Facade.DTO.Customer;
 using Infrastructure.Interfaces;
@@ -21,7 +22,8 @@ public class CreateCustomerUseCase : ICreateCustomerUseCase
         //Sikrer at dto'en ikke er null
         ArgumentNullException.ThrowIfNull(dto);
 
-        CustomerAddressValueObject address = new CustomerAddressValueObject(
+        VOContactInfo contactInfo = new VOContactInfo(dto.Email, dto.TelephoneNumber);
+        VOCustomerAddress address = new VOCustomerAddress(
             dto.Street,
             dto.HouseNumber,
             dto.PostalCode,
@@ -33,8 +35,7 @@ public class CreateCustomerUseCase : ICreateCustomerUseCase
         dto.FoundingDate,
         dto.CvrNumber,
         dto.ContactPerson,
-        dto.Email,
-        dto.TelephoneNumber,
+        contactInfo,
         dto.Notes,
         address
         );
