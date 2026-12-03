@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Facade.DTO.Campaign;
 
-namespace Facade.Commands.CampaignCommands;
+namespace Facade.Commands.Campaign;
 
 public interface IUpdateCampaignUseCase
 {
