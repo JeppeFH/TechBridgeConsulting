@@ -40,7 +40,7 @@ public class CampaignDiscountCalculatorTest
         });
 
         // Act
-        var result = calculator.Calculate(context);
+        var result = calculator.CalculateAsync(context);
 
         // Assert
         Assert.NotNull(result);
@@ -69,7 +69,7 @@ public class CampaignDiscountCalculatorTest
         });
 
         // Act
-        var result = calculator.Calculate(context);
+        var result = calculator.CalculateAsync(context);
 
         // Assert
         Assert.Null(result);

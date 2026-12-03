@@ -28,7 +28,7 @@ public class CampaignDiscountCalculator : IDiscountCalculator
 
 
     // metoden fra IDiscountCalculator. beregner rabbetten ud fra bookingens data.
-    public DiscountCandidate? Calculate(DiscountContext context)
+    public DiscountCandidate? CalculateAsync(DiscountContext context)
     {
         
         ArgumentNullException.ThrowIfNull(context); // rabatdata må ikke være null.
