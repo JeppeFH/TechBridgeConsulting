@@ -45,7 +45,7 @@ public class CustomerRepository : ICustomerRepository
     {
         using AppDbContext context = _contextFactory.CreateDbContext();
 
-        /* Henter den gemte kunde, contexten husker adressen.  */
+        /* Henter den gemte kunde */
         CustomerEntity? existing = await context.Customers
             .FirstOrDefaultAsync(c => c.CustomerId == customer.CustomerId);
 
@@ -60,8 +60,7 @@ public class CustomerRepository : ICustomerRepository
         existing.ChangeFoundingDate(customer.FoundingDate);
         existing.ChangeCvrNumber(customer.CvrNumber);
         existing.ChangeContactPerson(customer.ContactPerson);
-        existing.ChangeEmail(customer.Email);
-        existing.ChangeTelephoneNumber(customer.TelephoneNumber);
+        existing.ChangeContactInfo(customer.ContactInfo);
         existing.ChangeNotes(customer.Notes);
         existing.ChangeAddress(customer.Address);
 

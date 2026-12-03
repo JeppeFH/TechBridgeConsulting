@@ -12,7 +12,7 @@ public class CustomerEntity
     public string ContactPerson { get; private set; } = null!;
     public VOContactInfo ContactInfo { get; private set; } = null!;
     public VOCustomerAddress Address { get; private set; } = null!;
-    public string? Notes { get; private set; } = null!;
+    public string? Notes { get; private set; }
 
     private CustomerEntity() { }
 
@@ -20,7 +20,6 @@ public class CustomerEntity
         string contactPerson, VOContactInfo contactInfo, string? notes, 
         VOCustomerAddress address)
     {
-
         CustomerId = Guid.NewGuid();
         ChangeCompanyName(companyName);
         ChangeFoundingDate(foundingDate);
@@ -92,12 +91,6 @@ public class CustomerEntity
     {
         ArgumentNullException.ThrowIfNull(contactInfo);
         ContactInfo = contactInfo;
-    } 
-
-    public void ChangeNotes(string? notes)
-    {
-        Notes = string.IsNullOrWhiteSpace(notes)
-            ? null : notes.Trim();
     }
 
     public void ChangeAddress(VOCustomerAddress address)
@@ -108,5 +101,11 @@ public class CustomerEntity
         }
 
         Address = address;
+    }
+
+    public void ChangeNotes(string? notes)
+    {
+        Notes = string.IsNullOrWhiteSpace(notes)
+            ? null : notes.Trim();
     }
 }

@@ -17,12 +17,12 @@ public class CreateCustomerUseCase : ICreateCustomerUseCase
         _customerRepository = customerRepository;
     }
 
-    public async Task<Guid> ExecuteAsync(CreateCustomerDto dto)
+    public async Task<Guid> Execute(CreateCustomerDto dto)
     {
         //Sikrer at dto'en ikke er null
         ArgumentNullException.ThrowIfNull(dto);
 
-        VOContactInfo contactInfo = new VOContactInfo(dto.Email, dto.TelephoneNumber);
+        VOContactInfo contactInfo = new VOContactInfo(dto.Email, dto.PhoneNumber);
         VOCustomerAddress address = new VOCustomerAddress(
             dto.Street,
             dto.HouseNumber,
@@ -30,15 +30,15 @@ public class CreateCustomerUseCase : ICreateCustomerUseCase
             dto.City
             );
 
-        var customer = new CustomerEntity(
-        dto.CompanyName,
-        dto.FoundingDate,
-        dto.CvrNumber,
-        dto.ContactPerson,
-        contactInfo,
-        dto.Notes,
-        address
-        );
+        CustomerEntity customer = new CustomerEntity(
+            dto.CompanyName,
+            dto.FoundingDate,
+            dto.CvrNumber,
+            dto.ContactPerson,
+            contactInfo,
+            dto.Notes,
+            address
+            );
 
         await _customerRepository.Add(customer);
 

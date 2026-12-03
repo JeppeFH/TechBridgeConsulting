@@ -41,17 +41,15 @@ public record VOCustomerAddress
             }
         }
 
-
         if (string.IsNullOrWhiteSpace(city))
         {
             throw new ArgumentException("By skal udfyldes.", nameof(city));
         }
 
-        Street = street;
-        HouseNumber = houseNumber;
-        PostalCode = postalCode;
-        City = city;
-
-        }
+        Street = street.Trim();
+        HouseNumber = houseNumber.Trim();
+        PostalCode = postalCode.Trim();
+        City = city.Trim();
     }
+}
 
