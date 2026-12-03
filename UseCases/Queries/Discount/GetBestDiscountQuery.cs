@@ -1,5 +1,5 @@
 namespace UseCases.Queries.Discount;
 
-public class CalculateBestDiscountQuery
+public class GetBestDiscountQuery
 {
 }

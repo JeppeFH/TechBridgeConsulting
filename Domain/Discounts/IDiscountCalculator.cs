@@ -3,5 +3,5 @@ namespace Domain.Discounts;
 /* Fælles interface for stamkunderabat og kampagnerabat */
 public interface IDiscountCalculator
 {
-    DiscountCandidate? Calculate(DiscountContext context);
+    DiscountCandidate? CalculateAsync(DiscountContext context);
 }
