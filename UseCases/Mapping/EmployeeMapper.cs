@@ -7,9 +7,9 @@ namespace UseCases.Mapping;
 // Holder det et sted, så alle queries returneres i samme format.
 internal static class EmployeeMapper
 {
-    public static EmployeeDto ToDto(EmployeeEntity employee)
+    public static ReadEmployeeDto ToDto(EmployeeEntity employee)
     {
-        return new EmployeeDto
+        return new ReadEmployeeDto
         {
             EmployeeId = employee.EmployeeId,
             EmployeeNumber = employee.EmployeeNumber,
