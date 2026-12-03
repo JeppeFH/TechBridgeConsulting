@@ -16,7 +16,7 @@ public class GetAllEmployeesQuery : IGetAllEmployeesQuery
         _employeeRepository = employeeRepository;
     }
 
-    public async Task<List<EmployeeDto>> Execute()
+    public async Task<List<ReadEmployeeDto>> Execute()
     {
         List<EmployeeEntity> employees = await _employeeRepository.GetAll();
 

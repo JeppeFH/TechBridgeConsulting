@@ -1,5 +1,6 @@
 using Domain;
 using Domain.ValueObjects.Customer;
+using Domain.ValueObjects.Shared;
 using Facade.Commands.Customer;
 using Facade.DTO.Customer;
 using Infrastructure.Interfaces;
@@ -16,28 +17,28 @@ public class CreateCustomerUseCase : ICreateCustomerUseCase
         _customerRepository = customerRepository;
     }
 
-    public async Task<Guid> ExecuteAsync(CreateCustomerDto dto)
+    public async Task<Guid> Execute(CreateCustomerDto dto)
     {
         //Sikrer at dto'en ikke er null
         ArgumentNullException.ThrowIfNull(dto);
 
-        CustomerAddressValueObject address = new CustomerAddressValueObject(
+        VOContactInfo contactInfo = new VOContactInfo(dto.Email, dto.PhoneNumber);
+        VOCustomerAddress address = new VOCustomerAddress(
             dto.Street,
             dto.HouseNumber,
             dto.PostalCode,
             dto.City
             );
 
-        var customer = new CustomerEntity(
-        dto.CompanyName,
-        dto.FoundingDate,
-        dto.CvrNumber,
-        dto.ContactPerson,
-        dto.Email,
-        dto.TelephoneNumber,
-        dto.Notes,
-        address
-        );
+        CustomerEntity customer = new CustomerEntity(
+            dto.CompanyName,
+            dto.FoundingDate,
+            dto.CvrNumber,
+            dto.ContactPerson,
+            contactInfo,
+            dto.Notes,
+            address
+            );
 
         await _customerRepository.Add(customer);
 

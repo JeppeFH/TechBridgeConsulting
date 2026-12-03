@@ -1,13 +1,13 @@
-namespace Domain.ValueObjects.Employee;
+namespace Domain.ValueObjects.Shared;
 
-public record ContactInfo
+public record VOContactInfo
 {
     public string Email { get; private set; } = string.Empty;
     public string PhoneNumber { get; private set; } = string.Empty;
 
-    private ContactInfo() { }
+    private VOContactInfo() { }
 
-    public ContactInfo(string? email, string? phoneNumber)
+    public VOContactInfo(string? email, string? phoneNumber)
     {
         bool hasEmail = !string.IsNullOrWhiteSpace(email);
         bool hasPhoneNumber = !string.IsNullOrWhiteSpace(phoneNumber);

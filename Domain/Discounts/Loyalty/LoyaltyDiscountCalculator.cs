@@ -6,7 +6,7 @@ namespace Domain.Discounts.Loyalty;
 /* Beregner af stamkunderabatter på bookingens ydelsessum */
 public class LoyaltyDiscountCalculator : IDiscountCalculator
 {
-    public DiscountCandidate? Calculate(DiscountContext context)
+    public DiscountCandidate? CalculateAsync(DiscountContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -19,7 +19,7 @@ public class LoyaltyDiscountCalculator : IDiscountCalculator
             return null;
         }
 
-        /* Rabatbeløbet afrundet til hele krone */
+        /* Rabatbeløbet afrundes til øre */
         decimal discountAmount = Math.Round(context.ServiceSum * rate, 2, MidpointRounding.AwayFromZero);
 
         return new DiscountCandidate(DiscountType.Loyalty, $"Stamkunderabat {level} ({rate * 100:0}%)",  discountAmount);

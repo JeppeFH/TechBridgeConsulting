@@ -16,7 +16,7 @@ public class DiscountContext
     {
         if (completedBookingsBefore < 0) 
         {
-            throw new ArgumentOutOfRangeException(nameof(completedBookingsBefore), "Antal bookings kan ikke ligge være negativt.");
+            throw new ArgumentOutOfRangeException(nameof(completedBookingsBefore), "Antal bookings kan ikke være negativt.");
         }
 
         ArgumentNullException.ThrowIfNull(serviceLines);

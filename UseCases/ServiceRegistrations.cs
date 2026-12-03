@@ -15,6 +15,11 @@ using Facade.Queries.Product;
 using UseCases.Commands.Product;
 using UseCases.Queries.Product;
 
+using Facade.Commands.Customer;
+using UseCases.Commands.Customer;
+using Facade.Queries.Customer;
+using UseCases.Queries.Customer;
+
 namespace UseCases;
 
 public static class ServiceRegistrations
@@ -28,8 +33,10 @@ public static class ServiceRegistrations
         services.AddScoped<IGetEmployeeByIdQuery, GetEmployeeByIdQuery>();
 
         /* Kunder */
-
-
+        services.AddScoped<ICreateCustomerUseCase, CreateCustomerUseCase>();
+        services.AddScoped<IUpdateCustomerUseCase, UpdateCustomerUseCase>();
+        services.AddScoped<IGetAllCustomersQuery, GetAllCustomersQuery>();
+        services.AddScoped<IGetCustomerByIdQuery, GetCustomerByIdQuery>();
 
         /* Ydelser */
         services.AddScoped<ICreateServiceUseCase, CreateServiceUseCase>();
@@ -42,7 +49,6 @@ public static class ServiceRegistrations
         services.AddScoped<IUpdateProductUseCase, UpdateProductUseCase>();
         services.AddScoped<IGetAllProductsQuery, GetAllProductsQuery>();
         services.AddScoped<IGetProductByIdQuery, GetProductByIdQuery>();
-
 
         return services;
     }

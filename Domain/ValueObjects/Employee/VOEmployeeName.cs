@@ -1,15 +1,15 @@
 namespace Domain.ValueObjects.Employee;
 
-public record EmployeeName
+public record VOEmployeeName
 {
     public string FirstName { get; private set; } = string.Empty;
     public string LastName { get; private set; } = string.Empty;
 
     public string FullName => $"{FirstName} {LastName}";
 
-    private EmployeeName() { }
+    private VOEmployeeName() { }
 
-    public EmployeeName(string firstName, string lastName)
+    public VOEmployeeName(string firstName, string lastName)
     {
         if (string.IsNullOrWhiteSpace(firstName))
         {
