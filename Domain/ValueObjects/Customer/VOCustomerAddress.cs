@@ -1,21 +1,15 @@
 namespace Domain.ValueObjects.Customer;
 
-public record CustomerAddressValueObject
+public record VOCustomerAddress
 {
     public string Street { get; private set; } = null!;
-
     public string HouseNumber { get; private set; } = null!;
-
     public string PostalCode { get; private set; } = null!;
-
     public string City { get; private set; } = null!;
 
-    private CustomerAddressValueObject()
-    {
+    private VOCustomerAddress() { }
 
-    }
-
-    public CustomerAddressValueObject(string street, string houseNumber, string postalCode, string city)
+    public VOCustomerAddress(string street, string houseNumber, string postalCode, string city)
     {
 
         if (string.IsNullOrWhiteSpace(street))
@@ -47,17 +41,15 @@ public record CustomerAddressValueObject
             }
         }
 
-
         if (string.IsNullOrWhiteSpace(city))
         {
             throw new ArgumentException("By skal udfyldes.", nameof(city));
         }
 
-        Street = street;
-        HouseNumber = houseNumber;
-        PostalCode = postalCode;
-        City = city;
-
-        }
+        Street = street.Trim();
+        HouseNumber = houseNumber.Trim();
+        PostalCode = postalCode.Trim();
+        City = city.Trim();
     }
+}
 

@@ -28,7 +28,7 @@ public class EmployeeUseCaseTests
    
     /* Oprettelse af medarbejder */
     [Fact]
-    public async Task When_CreateEmployee_Has_ValidDto_SavesEmployeeAndReturnsId()
+    public async Task When_CreateEmployee_Has_ValidDto_SavesEmployeeAndReturnsId_Async()
     {
         // ARRANGE
         FakeEmployeeRepository repository = new FakeEmployeeRepository();
@@ -44,7 +44,7 @@ public class EmployeeUseCaseTests
     }
 
     [Fact]
-    public async Task When_CreateEmployee_Has_NoServices_ShouldThrow_ArgumentExceptionAndSaveNothing()
+    public async Task When_CreateEmployee_Has_NoServices_ShouldThrow_ArgumentExceptionAndSaveNothing_Async()
     {
         // ARRANGE
         FakeEmployeeRepository repository = new FakeEmployeeRepository();
@@ -61,7 +61,7 @@ public class EmployeeUseCaseTests
    
     /* Opdatering af medarbejder */
     [Fact]
-    public async Task When_UpdateEmployee_With_NewExperienceLevel_IsChangedAndSaved()
+    public async Task When_UpdateEmployee_With_NewExperienceLevel_IsChangedAndSaved_Async()
     {
         // ARRANGE
         FakeEmployeeRepository repository = new FakeEmployeeRepository();
@@ -90,7 +90,7 @@ public class EmployeeUseCaseTests
 
 
     [Fact]
-    public async Task When_UpdateEmployee_Has_UnknownId_ShouldThrow_InvalidOperationException()
+    public async Task When_UpdateEmployee_Has_UnknownId_ShouldThrow_InvalidOperationException_Async()
     {
         // ARRANGE
         FakeEmployeeRepository repository = new FakeEmployeeRepository();
@@ -104,7 +104,7 @@ public class EmployeeUseCaseTests
     
     /* Queries */
     [Fact]
-    public async Task When_GetEmployeeById_Of_ExistingEmployee_Should_ReturnDto()
+    public async Task When_GetEmployeeById_Of_ExistingEmployee_Should_ReturnDto_Async()
     {
         // ARRANGE
 
@@ -119,7 +119,7 @@ public class EmployeeUseCaseTests
 
 
         // ACT - det der testes, query kalder repo med medarbejder
-        EmployeeDto? dto = await query.Execute(employeeId);
+        ReadEmployeeDto? dto = await query.Execute(employeeId);
 
         // ASSERT - Tjekker resultatet
         Assert.NotNull(dto);
@@ -128,13 +128,13 @@ public class EmployeeUseCaseTests
     }
 
     [Fact]
-    public async Task When_GetEmployeeById_Is_UnknownId_ReturnsNull()
+    public async Task When_GetEmployeeById_Is_UnknownId_ReturnsNull_Async()
     {
         // ARRANGE
         GetEmployeeByIdQuery query = new GetEmployeeByIdQuery(new FakeEmployeeRepository());
 
         // ACT
-        EmployeeDto? dto = await query.Execute(Guid.NewGuid());
+        ReadEmployeeDto? dto = await query.Execute(Guid.NewGuid());
 
         // ASSERT
         Assert.Null(dto);

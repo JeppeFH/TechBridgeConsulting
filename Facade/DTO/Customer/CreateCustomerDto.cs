@@ -7,7 +7,7 @@ public class CreateCustomerDto
     public string CvrNumber { get; set; } = string.Empty;
     public string ContactPerson { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
-    public string TelephoneNumber { get; set; } = string.Empty;
+    public string PhoneNumber { get; set; } = string.Empty;
     public string? Notes { get; set; }
     public string Street { get; set; } = string.Empty;
     public string HouseNumber { get; set; } = string.Empty;

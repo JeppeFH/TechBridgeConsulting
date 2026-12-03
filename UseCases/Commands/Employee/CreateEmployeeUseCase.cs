@@ -1,5 +1,6 @@
 using Domain;
 using Domain.ValueObjects.Employee;
+using Domain.ValueObjects.Shared;
 using Facade.Commands.Employee;
 using Facade.DTO.Employee;
 using Infrastructure.Interfaces;
@@ -21,8 +22,8 @@ public class CreateEmployeeUseCase : ICreateEmployeeUseCase
         ArgumentNullException.ThrowIfNull(dto);
 
         /* Bygger value objects (kaster fejl hvis de er forkerte) */
-        EmployeeName name = new EmployeeName(dto.FirstName, dto.LastName);
-        ContactInfo contactInfo = new ContactInfo(dto.Email, dto.PhoneNumber);
+        VOEmployeeName name = new VOEmployeeName(dto.FirstName, dto.LastName);
+        VOContactInfo contactInfo = new VOContactInfo(dto.Email, dto.PhoneNumber);
 
         EmployeeEntity employee = new EmployeeEntity(
             name,

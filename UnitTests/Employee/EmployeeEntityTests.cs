@@ -1,6 +1,7 @@
 using Domain;
 using Domain.Enums;
 using Domain.ValueObjects.Employee;
+using Domain.ValueObjects.Shared;
 
 namespace UnitTests.Employee;
 
@@ -18,8 +19,8 @@ public class EmployeeEntityTests
         Guid[] competencies = serviceIds.Length > 0 ? serviceIds : new Guid[] { _softwareDevelopmentId };
 
         return new EmployeeEntity(
-            new EmployeeName("Jens", "Jensen"),
-            new ContactInfo("jens@techbridge.dk", "12345678"),
+            new VOEmployeeName("Jens", "Jensen"),
+            new VOContactInfo("jens@techbridge.dk", "12345678"),
             isFreelancer,
             experienceLevel,
             competencies);
@@ -43,8 +44,8 @@ public class EmployeeEntityTests
     {
         // ARRANGE, ACT OG ASSERT
         Assert.Throws<ArgumentException>(() => new EmployeeEntity(
-            new EmployeeName("Jens", "Jensen"),
-            new ContactInfo("jens@techbridge.dk", null),
+            new VOEmployeeName("Jens", "Jensen"),
+            new VOContactInfo("jens@techbridge.dk", null),
             false,
             ExperienceLevel.Junior,
             new List<Guid>()));

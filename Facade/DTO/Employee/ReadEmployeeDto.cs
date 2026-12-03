@@ -1,7 +1,7 @@
 using Domain.Enums;
 
 namespace Facade.DTO.Employee;
-public class EmployeeDto
+public class ReadEmployeeDto
 {
     public Guid EmployeeId { get; set; }
     public int EmployeeNumber { get; set; }
