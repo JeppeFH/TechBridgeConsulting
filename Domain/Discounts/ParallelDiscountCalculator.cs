@@ -36,7 +36,4 @@ public class ParallelDiscountCalculator
 
         return result;
     }
-    
-
-    
 }
