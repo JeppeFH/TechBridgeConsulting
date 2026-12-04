@@ -14,7 +14,7 @@ public class GetEmployeeByIdQuery : IGetEmployeeByIdQuery
         _employeeRepository = employeeRepository;
     }
 
-    public async Task<EmployeeDto?> Execute(Guid employeeId)
+    public async Task<ReadEmployeeDto?> Execute(Guid employeeId)
     {
         EmployeeEntity? employee = await _employeeRepository.GetById(employeeId);
 

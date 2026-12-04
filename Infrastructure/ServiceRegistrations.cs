@@ -14,8 +14,8 @@ public static class ServiceRegistrations
 
         services.AddScoped<IEmployeeRepository, EmployeeRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
-        /* services.AddScoped<ICustomerRepository, CustomerRepository>(); */
-        /* services.AddScoped<IServiceRepository, ServiceRepository>(); */
+        services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<IServiceRepository, ServiceRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
 
         return services;

@@ -1,5 +1,6 @@
 using Domain.Enums;
 using Domain.ValueObjects.Employee;
+using Domain.ValueObjects.Shared;
 
 namespace Domain;
 
@@ -11,8 +12,8 @@ public class EmployeeEntity
 
     public Guid EmployeeId { get; private set; }
     public int EmployeeNumber { get; private set; }
-    public EmployeeName Name { get; private set; } = null!;
-    public ContactInfo ContactInfo { get; private set; } = null!;
+    public VOEmployeeName Name { get; private set; } = null!;
+    public VOContactInfo ContactInfo { get; private set; } = null!;
     public bool IsFreelancer { get; private set; }
     public ExperienceLevel ExperienceLevel { get; private set; }
 
@@ -23,8 +24,8 @@ public class EmployeeEntity
     private EmployeeEntity() { }
 
     public EmployeeEntity(
-        EmployeeName name,
-        ContactInfo contactInfo,
+        VOEmployeeName name,
+        VOContactInfo contactInfo,
         bool isFreelancer,
         ExperienceLevel experienceLevel,
         IEnumerable<Guid> serviceIds)
@@ -37,14 +38,14 @@ public class EmployeeEntity
         ChangeCompetencies(serviceIds);
     }
 
-    /* METODER */
-    public void ChangeName(EmployeeName name)
+    public void ChangeName(VOEmployeeName name)
     {
         ArgumentNullException.ThrowIfNull(name);
         Name = name;
     }
 
-    public void ChangeContactInfo(ContactInfo contactInfo)
+
+    public void ChangeContactInfo(VOContactInfo contactInfo)
     {
         ArgumentNullException.ThrowIfNull(contactInfo);
         ContactInfo = contactInfo;

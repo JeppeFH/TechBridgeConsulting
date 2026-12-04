@@ -1,5 +1,6 @@
 using Domain;
 using Domain.ValueObjects.Employee;
+using Domain.ValueObjects.Shared;
 using Facade.Commands.Employee;
 using Facade.DTO.Employee;
 using Infrastructure.Interfaces;
@@ -31,8 +32,8 @@ public class UpdateEmployeeUseCase : IUpdateEmployeeUseCase
         }
 
         /* Rediger igennem domænet. */ 
-        employee.ChangeName(new EmployeeName(dto.FirstName, dto.LastName));
-        employee.ChangeContactInfo(new ContactInfo(dto.Email, dto.PhoneNumber));
+        employee.ChangeName(new VOEmployeeName(dto.FirstName, dto.LastName));
+        employee.ChangeContactInfo(new VOContactInfo(dto.Email, dto.PhoneNumber));
         employee.ChangeExperienceLevel(dto.ExperienceLevel);
         employee.ChangeFreelancerStatus(dto.IsFreelancer);
         employee.ChangeCompetencies(dto.ServiceIds);
