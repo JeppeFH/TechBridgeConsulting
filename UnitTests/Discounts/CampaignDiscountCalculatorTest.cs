@@ -1,11 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Domain;
 using Domain.Discounts.Campaign;
 using Domain.Enums;
-using Facade.DTO.Campaign;
-using Facade.DTO.Discount;
 using Domain.Discounts;
 
 namespace UnitTests.Discounts;
@@ -23,7 +18,6 @@ public class CampaignDiscountCalculatorTest
         {
             new CampaignEntity
             (
-                Guid.NewGuid(),
                 "Test Campaign",
                 CampaignType.Seasonal,
                 today.AddDays(-1),

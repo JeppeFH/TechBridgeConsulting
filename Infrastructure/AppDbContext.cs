@@ -9,6 +9,8 @@ public class AppDbContext : DbContext
     public DbSet<ServiceEntity> Services => Set<ServiceEntity>();
     public DbSet<CustomerEntity> Customers => Set<CustomerEntity>();
     public DbSet<ProductEntity> Products => Set<ProductEntity>();
+    public DbSet<CampaignEntity> Campaigns => Set<CampaignEntity>();
+
     public AppDbContext(DbContextOptions<AppDbContext> options)
         : base(options)
     {
@@ -24,7 +26,4 @@ public class AppDbContext : DbContext
         /* Finder alle IEntityTypeConfiguration-klasser i Infrastructure */
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
-
-    // DbSet for CampaignEntity
-    public DbSet<CampaignEntity> Campaigns => Set<CampaignEntity>();
 }

@@ -1,18 +1,11 @@
-using System.ComponentModel.Design;
-using Domain;
 using Domain.Enums;
-
 
 namespace Domain.Discounts.Campaign;
 
 /* Beregner af kampagnerabatter */
-
-
 // Implementer IDiscountCalculator interfacet for at systemet kan udvælge den rigtige rabatberegner 
 public class CampaignDiscountCalculator : IDiscountCalculator
 {
-
-
     // Gemmer en liste af kampagner, som skal bruges til at beregne rabatten
     private readonly IReadOnlyList<CampaignEntity> _campaigns;
 
@@ -25,11 +18,10 @@ public class CampaignDiscountCalculator : IDiscountCalculator
     }
 
 
-
-
     // metoden fra IDiscountCalculator. beregner rabbetten ud fra bookingens data.
     public DiscountCandidate? CalculateAsync(DiscountContext context)
     {
+        DiscountCandidate? best = null;
         
         ArgumentNullException.ThrowIfNull(context); // rabatdata må ikke være null.
 
@@ -40,8 +32,9 @@ public class CampaignDiscountCalculator : IDiscountCalculator
             foreach (DiscountServiceLine line in context.ServiceLines)
             {
                 if (campaign.IsThisCampaignValidForThisService(context.BookingDate, line.ServiceId))
-
-                       { Sum += line.LineAmount; }
+                {
+                    Sum += line.LineAmount;
+                }
             }
 
             if (Sum <= 0)
@@ -50,19 +43,14 @@ public class CampaignDiscountCalculator : IDiscountCalculator
             }
            
 
-            decimal discountAmount = Sum * (campaign.DiscountPercentage / 100m);
+            decimal discountAmount = Math.Round(Sum * (campaign.DiscountPercentage / 100m), 2, MidpointRounding.AwayFromZero);
 
-           return new DiscountCandidate(DiscountType.Campaign, campaign.Name, discountAmount); // Returnerer kampagnen der matcher, og beregner rabatten.
-
-
+            /* Gem kun kampagnen hvis den giver større rabat end den bedste indtil nu */
+            if (best is null || discountAmount > best.DiscountAmount)
+            {
+                best = new DiscountCandidate(DiscountType.Campaign, campaign.Name, discountAmount);
+            }
         }
-
-        return null; // returnerer null hvis ingen kampagner er gyldige for den aktuelle booking.
-
+            return best;
     }
-    
-   
-    
-
-
 }

@@ -1,9 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Domain;
-using Domain.Enums;
-using Infrastructure.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -20,7 +15,7 @@ public class CampaignConfigurations : IEntityTypeConfiguration<CampaignEntity>
         builder.Property(c => c.EndDate).IsRequired();
         builder.Property(c => c.DiscountPercentage).IsRequired().HasColumnType("decimal(5, 2)");
 
-        // Configure the many-to-many relationship with CampaignServiceEntity
+        // Configurering med mange-til-mange forhold med CampaignServiceEntity
         builder.HasMany(c => c.Services)
                .WithOne()
                .HasForeignKey(cs => cs.CampaignId)

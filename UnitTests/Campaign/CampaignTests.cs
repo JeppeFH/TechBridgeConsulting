@@ -1,10 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Domain;
 using Domain.Enums;
 
-namespace UnitTests.Campaign2;
+namespace UnitTests.Campaign;
 
 public class CampaignTests
 {
@@ -13,7 +10,6 @@ public class CampaignTests
     public void NewCampaignWithValidData_ShouldCreateCampaign()
     {
         // Arrange
-        var campaignId = Guid.NewGuid();
         var name = "Test Campaign";
         var type = CampaignType.Seasonal;
         var startDate = DateOnly.FromDateTime(DateTime.Today);
@@ -22,10 +18,9 @@ public class CampaignTests
         var serviceIds = new List<Guid> { Guid.NewGuid() };
 
         // Act
-        var campaign = new CampaignEntity(campaignId, name, type, startDate, endDate, discountPercentage, serviceIds);
+        var campaign = new CampaignEntity(name, type, startDate, endDate, discountPercentage, serviceIds);
 
         // Assert
-        Assert.Equal(campaignId, campaign.CampaignId);
         Assert.Equal(name, campaign.Name);
         Assert.Equal(type, campaign.Type);
         Assert.Equal(startDate, campaign.StartDate);
@@ -33,28 +28,6 @@ public class CampaignTests
         Assert.Equal(discountPercentage, campaign.DiscountPercentage);
         Assert.Equal(serviceIds.Count, campaign.Services.Count);
     }
-
-
-
-
-
-    [Fact]
-    // new campaign Guid with invalid data - unhappy path
-    public void NewCampaignWithInvalidData_ShouldThrowArgumentException()
-    {
-        // Arrange
-        var campaignId = Guid.Empty;
-        var name = "Test Campaign";
-        var type = CampaignType.Seasonal;
-        var startDate = DateOnly.FromDateTime(DateTime.Today);
-        var endDate = DateOnly.FromDateTime(DateTime.Today.AddDays(7));
-        var discountPercentage = 10m;
-        var serviceIds = new List<Guid> { Guid.NewGuid() };
-
-        // Act & Assert
-        Assert.Throws<ArgumentException>(() => new CampaignEntity(campaignId, name, type, startDate, endDate, discountPercentage, serviceIds));
-    }
-
 
     [Fact]
     // new campaign GuidList with invalid data - unhappy path
@@ -70,7 +43,7 @@ public class CampaignTests
         var discountPercentage = 10m;
         var serviceIds = new List<Guid>(); // Empty list
         // Act & Assert
-        Assert.Throws<ArgumentException>(() => new CampaignEntity(campaignId, name, type, startDate, endDate, discountPercentage, serviceIds));
+        Assert.Throws<ArgumentException>(() => new CampaignEntity(name, type, startDate, endDate, discountPercentage, serviceIds));
     }
 
 
@@ -89,7 +62,7 @@ public class CampaignTests
         var serviceIds = new List<Guid> { Guid.NewGuid() };
 
         // Act & Assert
-        Assert.Throws<ArgumentException>(() => new CampaignEntity(Guid.NewGuid(), name, CampaignType.Seasonal, startDate, endDate, discountPercentage, serviceIds));
+        Assert.Throws<ArgumentException>(() => new CampaignEntity(name, CampaignType.Seasonal, startDate, endDate, discountPercentage, serviceIds));
     }
 
 
@@ -108,7 +81,7 @@ public class CampaignTests
         var discountPercentage = 10m;
         var serviceIds = new List<Guid> { Guid.NewGuid() };
         // Act & Assert
-        Assert.Throws<ArgumentException>(() => new CampaignEntity(campaignId, name, type, startDate, endDate, discountPercentage, serviceIds));
+        Assert.Throws<ArgumentException>(() => new CampaignEntity(name, type, startDate, endDate, discountPercentage, serviceIds));
     }
 
 
@@ -117,7 +90,7 @@ public class CampaignTests
     public void EditCampaignWithValidData_ShouldUpdateCampaign()
     {
         // Arrange
-        var campaign = new CampaignEntity(Guid.NewGuid(), "Initial Campaign", CampaignType.Seasonal, DateOnly.FromDateTime(DateTime.Today), DateOnly.FromDateTime(DateTime.Today.AddDays(7)), 10m, new List<Guid> { Guid.NewGuid() });
+        var campaign = new CampaignEntity("Initial Campaign", CampaignType.Seasonal, DateOnly.FromDateTime(DateTime.Today), DateOnly.FromDateTime(DateTime.Today.AddDays(7)), 10m, new List<Guid> { Guid.NewGuid() });
         var newName = "Updated Campaign";
         var newType = CampaignType.Entrepreneur;
         var newStartDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1));
@@ -149,7 +122,7 @@ public class CampaignTests
     public void EditCampaignWithInvalidData_ShouldThrowArgumentException(string name, int startDayOffset, int endDayOffset, decimal discountPercentage)
     {
         // Arrange
-        var campaign = new CampaignEntity(Guid.NewGuid(), "Initial Campaign", CampaignType.Seasonal, DateOnly.FromDateTime(DateTime.Today), DateOnly.FromDateTime(DateTime.Today.AddDays(7)), 10m, new List<Guid> { Guid.NewGuid() });
+        var campaign = new CampaignEntity("Initial Campaign", CampaignType.Seasonal, DateOnly.FromDateTime(DateTime.Today), DateOnly.FromDateTime(DateTime.Today.AddDays(7)), 10m, new List<Guid> { Guid.NewGuid() });
         var startDate = DateOnly.FromDateTime(DateTime.Today.AddDays(startDayOffset));
         var endDate = DateOnly.FromDateTime(DateTime.Today.AddDays(endDayOffset));
         var serviceIds = new List<Guid> { Guid.NewGuid() };
@@ -167,7 +140,7 @@ public class CampaignTests
         var serviceId = Guid.NewGuid();
         var startDate = DateOnly.FromDateTime(DateTime.Today);
         var endDate = DateOnly.FromDateTime(DateTime.Today.AddDays(7));
-        var campaign = new CampaignEntity(Guid.NewGuid(), "Test Campaign", CampaignType.Seasonal, DateOnly.FromDateTime(DateTime.Today), DateOnly.FromDateTime(DateTime.Today.AddDays(7)), 10m, new List<Guid> { serviceId });
+        var campaign = new CampaignEntity("Test Campaign", CampaignType.Seasonal, DateOnly.FromDateTime(DateTime.Today), DateOnly.FromDateTime(DateTime.Today.AddDays(7)), 10m, new List<Guid> { serviceId });
         // Act
         var result = campaign.IsThisCampaignValidForThisService(DateOnly.FromDateTime(DateTime.Today), serviceId);
         // Assert
@@ -184,7 +157,7 @@ public class CampaignTests
         var invalidServiceId = Guid.NewGuid();
         var startDate = DateOnly.FromDateTime(DateTime.Today);
         var endDate = DateOnly.FromDateTime(DateTime.Today.AddDays(7));
-        var campaign = new CampaignEntity(Guid.NewGuid(), "Test Campaign", CampaignType.Seasonal, DateOnly.FromDateTime(DateTime.Today), DateOnly.FromDateTime(DateTime.Today.AddDays(7)), 10m, new List<Guid> { serviceId });
+        var campaign = new CampaignEntity("Test Campaign", CampaignType.Seasonal, DateOnly.FromDateTime(DateTime.Today), DateOnly.FromDateTime(DateTime.Today.AddDays(7)), 10m, new List<Guid> { serviceId });
         // Act
         var result = campaign.IsThisCampaignValidForThisService(DateOnly.FromDateTime(DateTime.Today), invalidServiceId);
         // Assert
@@ -202,7 +175,7 @@ public class CampaignTests
         var serviceId = Guid.NewGuid();
         var startDate = DateOnly.FromDateTime(DateTime.Today);
         var endDate = DateOnly.FromDateTime(DateTime.Today.AddDays(7));
-        var campaign = new CampaignEntity(Guid.NewGuid(), "Test Campaign", CampaignType.Seasonal, startDate, endDate, 10m, new List<Guid> { serviceId });
+        var campaign = new CampaignEntity("Test Campaign", CampaignType.Seasonal, startDate, endDate, 10m, new List<Guid> { serviceId });
         var testDate = isBeforeStartDate ? DateOnly.FromDateTime(DateTime.Today.AddDays(startDayOffset)) : DateOnly.FromDateTime(DateTime.Today.AddDays(endDayOffset));
         // Act
         var result = campaign.IsThisCampaignValidForThisService(testDate, serviceId);

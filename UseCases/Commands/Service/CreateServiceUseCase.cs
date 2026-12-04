@@ -1,11 +1,7 @@
-using System.Threading.Channels;
 using Domain;
 using Facade.Commands.Service;
 using Facade.DTO.Service;
-using Infrastructure;
 using Infrastructure.Interfaces;
-using static System.Net.WebRequestMethods;
-using static Azure.Core.HttpHeader;
 
 namespace UseCases.Commands.Service;
 

@@ -20,6 +20,9 @@ using UseCases.Commands.Customer;
 using Facade.Queries.Customer;
 using UseCases.Queries.Customer;
 
+using Facade.Commands.Campaign;
+using UseCases.Commands.Campaign;
+
 namespace UseCases;
 
 public static class ServiceRegistrations
@@ -50,6 +53,10 @@ public static class ServiceRegistrations
         services.AddScoped<IGetAllProductsQuery, GetAllProductsQuery>();
         services.AddScoped<IGetProductByIdQuery, GetProductByIdQuery>();
 
+        /* Kampagner */
+        services.AddScoped<ICreateCampaignUseCase, CreateCampaignUseCase>();
+        services.AddScoped<IUpdateCampaignUseCase, UpdateCampaignUseCase>();
+        
         return services;
     }
 }
