@@ -19,12 +19,14 @@ public class BookingConfiguration : IEntityTypeConfiguration<BookingEntity>
             .HasForeignKey(e => e.CustomerId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasMany<BookingLineEntity>().WithOne()
+        builder.HasMany(e => e.BookingLines).WithOne()
             .HasForeignKey(e => e.BookingId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasMany<ProductLineEntity>().WithOne()
+
+        builder.HasMany(e => e.ProductLines).WithOne()
             .HasForeignKey(e => e.BookingId)
             .OnDelete(DeleteBehavior.Cascade);
+
     }
 }

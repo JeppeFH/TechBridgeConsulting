@@ -2,9 +2,9 @@ namespace Domain.Enums;
 
 public enum BookingStatusEnum
 {
-    Oprættet = 0,
-    Bekræftet = 1,
-    Gennemført = 2,
-    Aflyst = 3,
-    Udeblevet = 4
+    Created = 0,
+    Confirmed = 1,
+    Completed = 2,
+    Cancelled = 3,
+    Absent = 4
 }

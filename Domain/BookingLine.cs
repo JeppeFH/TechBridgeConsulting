@@ -1,6 +1,6 @@
 namespace Domain;
 
-public class BookingLineEntity
+public class BookingLine
 {
     public Guid BookingLineId { get; private set; }
     public int BookingLineNumber { get; private set; }
@@ -11,15 +11,27 @@ public class BookingLineEntity
 
 
 
-    private BookingLineEntity()
+    private BookingLine()
     {
 
     }
 
-    public BookingLineEntity(Guid bookingId, Guid serviceId, Guid employeeId)
+    internal BookingLine(Guid bookingId, Guid serviceId, Guid employeeId)
     {
+        BookingLineId = Guid.NewGuid();
         BookingId = bookingId;
         ServiceId = serviceId;
+        EmployeeId = employeeId;
+        Duration = 7.5M;
+    }
+
+    public void SetServiceId(Guid serviceId)
+    {
+        ServiceId = serviceId;
+    }
+
+    public void SetEmployeeId(Guid employeeId)
+    {
         EmployeeId = employeeId;
     }
 }

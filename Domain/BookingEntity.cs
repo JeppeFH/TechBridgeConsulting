@@ -1,63 +1,84 @@
-using Domaim;
 using Domain.Enums;
+
+namespace Domain;
+
 public class BookingEntity
 {
     public Guid BookingId { get; private set; }
-    public int BookingNumber { get; private set }
+    public int BookingNumber { get; private set; }
     public Guid CustomerId { get; private set; }
     public DateOnly Date { get; private set; }
     public BookingStatusEnum BookingStatus { get; private set; }
     public bool OnSite { get; private set; }
-    public List<BookingLineEntity> BookingLines { get; private set; } = null!;
-    public List<ProductLineEntity> ProductLines { get; private set; } = null!;
+    public List<BookingLine> BookingLines { get; private set; } = new();
+    public List<ProductLine> ProductLines { get; private set; } = new();
 
     private BookingEntity()
     {
 
     }
 
-    public BookingEntity(Guid customerId, DateOnly date, BookingStatusEnum bookingstatus, bool onSite, List<BookingLineEntity> bookingLines, list<ProductLineEntity> productLines)
+    public BookingEntity(Guid customerId, DateOnly date, bool onSite)
     {
         BookingId = Guid.NewGuid();
         CustomerId = customerId;
         SetDate(date);
-        SetBookingStatus(bookingstatus);
+        BookingStatus = BookingStatusEnum.Created;
         OnSite = onSite;
-        SetBookingLines(bookingLines);
-        SetProductLines(productLines);
     }
 
     public void SetDate(DateOnly date)
     {
         if (date == default)
         {
-            throw new ArgumentException("Etableringsdato skal udfyldes.", nameof(date));
+            throw new ArgumentException("Bookingdato skal udfyldes.");
         }
 
-        if (date > DateOnly.FromDateTime(DateTime.Now))
+        if (date < DateOnly.FromDateTime(DateTime.Today))
         {
-            throw new ArgumentException("Etableringsdato kan ikke være i fremtiden.", nameof(date));
+            throw new ArgumentException("BookingDato kan ikke være i fortiden.");
         }
 
         Date = date;
     }
-    
+
     public void SetBookingStatus(BookingStatusEnum bookingStatus)
     {
         BookingStatus = bookingStatus;
     }
-    
 
-    public void SetBookingLines(List<BookingLineEntity> bookingLines)
+
+    public void AddBookingLine(Guid serviceId, Guid employeeId)
     {
-        if (bookingLines.Count < 1)
+        if (BookingLines.Any(e => e.EmployeeId == employeeId))
         {
-            throw new ArgumentOutOfRangeException("Der skal være mindst 1 bookinglinje");
+            throw new InvalidOperationException("Denne medarbejder er allerede booked");
         }
+
+        BookingLine bookingLine = new BookingLine(BookingId, serviceId, employeeId);
+        BookingLines.Add(bookingLine);
     }
 
-    public void SetProductLines(List<ProductLineEntity> ProductLines)
+    public void AddProductLine(ProductEntity product, int quantity)
     {
+        ProductLine productLine = new ProductLine(BookingId, product, quantity);
+        ProductLines.Add(productLine);
+    }
 
+
+    public void SetOnSite(bool onSite)
+    {
+        OnSite = onSite;
+    }
+
+
+    public void RemoveBookingLine(BookingLine bookingLine)
+    {
+        BookingLines.Remove(bookingLine);
+    }
+
+    public void RemoveProductLine(ProductLine productLine)
+    {
+        ProductLines.Remove(productLine);
     }
 }

@@ -13,9 +13,10 @@ public static class ServiceRegistrations
             options.UseSqlServer(connectionString));
 
         services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+        services.AddScoped<IBookingRepository, BookingRepository>();
         /* services.AddScoped<ICustomerRepository, CustomerRepository>(); */
         /* services.AddScoped<IServiceRepository, ServiceRepository>(); */
-        /* services.AddScoped<IProductRepository, ProductRepository>(); */
+        services.AddScoped<IProductRepository, ProductRepository>();
 
         return services;
     }
