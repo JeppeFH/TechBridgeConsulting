@@ -10,4 +10,6 @@ public interface IBookingRepository
     Task Update(BookingEntity booking);
 
     Task<bool> IsEmployeeBooked(Guid employeeId, DateOnly date, Guid? excludeBookingId = null);
+
+    Task<int> CountCompletedBookings(Guid customerId);
 }

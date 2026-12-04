@@ -130,8 +130,14 @@ public class BookingRepository : IBookingRepository
 
         return await context.Bookings
             .Where(e => e.Date == date)
-            .Where(e => e.BookingStatus != BookingStatusEnum.Aflyst)
+            .Where(e => e.BookingStatus != BookingStatusEnum.Cancelled)
             .Where(e => excludedBookingId == null || e.BookingId != excludedBookingId)
             .AnyAsync(e => e.BookingLines.Any(line => line.EmployeeId == employeeId));
+    }
+
+    public async Task<int> CountCompletedBookings(Guid customerId)
+    {
+        using AppDbContext context = _contextFactory.CreateDbContext();
+        return await context.Bookings.CountAsync(b => b.CustomerId == customerId && b.BookingStatus == BookingStatusEnum.Completed);
     }
 }

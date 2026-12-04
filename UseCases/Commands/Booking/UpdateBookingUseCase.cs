@@ -46,7 +46,7 @@ public class UpdateBookingUseCase : IUpdateBookingUseCase
 
             employeeIds.Add(line.EmployeeId);
 
-            if (dto.BookingStatus != BookingStatusEnum.Aflyst)
+            if (dto.BookingStatus != BookingStatusEnum.Cancelled)
             {
                 bool isBooked = await _bookingRepository.IsEmployeeBooked(line.EmployeeId, dto.Date, dto.BookingId);
 
