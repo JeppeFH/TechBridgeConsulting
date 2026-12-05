@@ -20,11 +20,16 @@ public class BookingEntity
 
     public BookingEntity(Guid customerId, DateOnly date, bool onSite)
     {
+        if (customerId == Guid.Empty)
+        {
+            throw new ArgumentException("Kunde Id mangler");
+        }
+
         BookingId = Guid.NewGuid();
         CustomerId = customerId;
         SetDate(date);
         BookingStatus = BookingStatusEnum.Created;
-        OnSite = onSite;
+        SetOnSite(onSite);
     }
 
     public void SetDate(DateOnly date)
@@ -44,8 +49,14 @@ public class BookingEntity
 
     public void SetBookingStatus(BookingStatusEnum bookingStatus)
     {
+        if (!Enum.IsDefined(bookingStatus))
+        {
+            throw new ArgumentException("Denne status findes ikke");
+        }
+
         BookingStatus = bookingStatus;
     }
+
 
 
     public void AddBookingLine(Guid serviceId, Guid employeeId)

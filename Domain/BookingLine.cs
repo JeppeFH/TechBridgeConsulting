@@ -20,18 +20,28 @@ public class BookingLine
     {
         BookingLineId = Guid.NewGuid();
         BookingId = bookingId;
-        ServiceId = serviceId;
-        EmployeeId = employeeId;
+        SetServiceId(serviceId);
+        SetEmployeeId(employeeId);
         Duration = 7.5M;
     }
 
     public void SetServiceId(Guid serviceId)
     {
+        if (serviceId == Guid.Empty)
+        {
+            throw new ArgumentException("ydelses Id mangler");
+        }
+
         ServiceId = serviceId;
     }
 
     public void SetEmployeeId(Guid employeeId)
     {
+        if (employeeId == Guid.Empty)
+        {
+            throw new ArgumentException("medarbejder Id mangler");
+        }
+
         EmployeeId = employeeId;
     }
 }

@@ -22,5 +22,7 @@ public class BookingLineConfiguration : IEntityTypeConfiguration<BookingLine>
         builder.HasOne<EmployeeEntity>().WithMany()
             .HasForeignKey(e => e.EmployeeId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Property(e => e.Duration).HasPrecision(5, 2);
     }
 }
