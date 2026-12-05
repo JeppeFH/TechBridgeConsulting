@@ -13,13 +13,10 @@ public class ProductLineConfiguration : IEntityTypeConfiguration<ProductLine>
 
         builder.Property(pl => pl.Quantity).IsRequired();
 
-        /* Prisen på købstidspunktet */
         builder.Property(pl => pl.ProductPrice).IsRequired().HasPrecision(18, 2);
 
-        /* Totalprice beregnes og gemmes ikke i database */
         builder.Ignore(pl => pl.TotalPrice);
 
-        /* Fremmednøgle til Products. Et produkt kan ikke slettes imens det står på en booking */
         builder.HasOne<ProductEntity>()
             .WithMany()
             .HasForeignKey(pl => pl.ProductId)
