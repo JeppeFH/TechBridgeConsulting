@@ -10,6 +10,7 @@ public class AppDbContext : DbContext
     public DbSet<BookingEntity> Bookings => Set<BookingEntity>();
     public DbSet<CustomerEntity> Customers => Set<CustomerEntity>();
     public DbSet<ProductEntity> Products => Set<ProductEntity>();
+    public DbSet<CampaignEntity> Campaigns => Set<CampaignEntity>();
 
     public AppDbContext(DbContextOptions<AppDbContext> options)
         : base(options)

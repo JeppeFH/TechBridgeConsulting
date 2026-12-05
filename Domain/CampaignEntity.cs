@@ -13,59 +13,22 @@ public class CampaignEntity
     public DateOnly EndDate { get; private set; }
     public decimal DiscountPercentage { get; private set; }
 
-    public IReadOnlyCollection<CampaignService> Services => _services.AsReadOnly();
+    public IReadOnlyCollection<CampaignService> Services => _services.AsReadOnly();  
 
     private CampaignEntity()
     {
     }
 
-    public CampaignEntity(string name, CampaignType type, DateOnly startDate, DateOnly endDate,
-        decimal discountPercentage, IEnumerable<Guid> serviceIds)
+    public CampaignEntity(string name, CampaignType type, DateOnly startDate, DateOnly endDate, decimal discountPercentage, IEnumerable<Guid> serviceIds)
     {
         CampaignId = Guid.NewGuid();
         EditCampaign(name, type, startDate, endDate, discountPercentage, serviceIds);
     }
 
 
-    public void EditCampaign(string name, CampaignType type, DateOnly startDate, DateOnly endDate,
-        decimal discountPercentage, IEnumerable<Guid> serviceIds)
+    public void EditCampaign(string name, CampaignType type, DateOnly startDate, DateOnly endDate, decimal discountPercentage, IEnumerable<Guid> serviceIds)
     {
-
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            throw new ArgumentException("Kampagnens navn må ikke være tomt.", nameof(name));
-        }
-
-        if (!Enum.IsDefined(type))
-        {
-            throw new ArgumentOutOfRangeException(nameof(type), "Ukendt kampagnetype.");
-        }
-
-        if (startDate == default || endDate == default)
-        {
-            throw new ArgumentException("Startdato og slutdato skal angives.", nameof(startDate));
-        }
-
-        if (endDate < startDate)
-        {
-            throw new ArgumentException("Slutdatoen kan ikke ligge før startdatoen", nameof(endDate));
-        }
-
-        if (discountPercentage <= 0 || discountPercentage > 100)
-        {
-            throw new ArgumentOutOfRangeException(nameof(discountPercentage), "Kampagnerabatten skal være over 0 og højst 100%");
-        }
-
-
-        ArgumentNullException.ThrowIfNull(serviceIds);
-
-
-        List<Guid> newServiceIds = serviceIds.Distinct().ToList();
-
-        if (newServiceIds.Count == 0 || newServiceIds.Contains(Guid.Empty))
-        {
-            throw new ArgumentException("Kampagnen skal gælde for mindst én gyldig ydelse", nameof(serviceIds));
-        }
+        ArgumentExceptions(name, type, startDate, endDate, discountPercentage, serviceIds);
 
         Name = name.Trim();
         Type = type;
@@ -73,29 +36,103 @@ public class CampaignEntity
         EndDate = endDate;
         DiscountPercentage = discountPercentage;
 
-        /* Løkken går igennem hver ydelse i den nye liste og tilføjer den kun hvis kampagnen ikke gælder
-           for den i forvejen. Det sikrer at samme ydelse ikke kommer med flere gange. */
-        foreach (Guid serviceId in newServiceIds)
+
+        List<Guid> newServiceIds = serviceIds.Distinct().ToList();
+
+        foreach (Guid id in newServiceIds)
         {
-            if (!AppliesToService(serviceId))
+            if (!_services.Any(s => s.ServiceId == id))
             {
-                _services.Add(new CampaignService(CampaignId, serviceId));
+                _services.Add(new CampaignService(CampaignId, id));
             }
         }
 
         _services.RemoveAll(s => !newServiceIds.Contains(s.ServiceId));
     }
 
-    /* Bruges af kampagneberegneren, tjekker om kampagnen er aktiv på bookingens dato */
-    public bool IsCampaignActive(DateOnly date)
+    public void ArgumentExceptions(string name, CampaignType type, DateOnly startDate, DateOnly endDate, decimal discountPercentage, IEnumerable<Guid> serviceIds)
     {
-        return date >= StartDate && date <= EndDate;
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new ArgumentException("kampagnen skal have et navn", nameof(name));
+        }
+
+        if (!Enum.IsDefined(type))
+        {
+            throw new ArgumentException("Ukendt kampagnetype", nameof(type));
+        }
+
+        if (startDate == default)
+        {
+            throw new ArgumentException("Startdato skal angives", nameof(startDate));
+        }
+
+        if (endDate == default)
+        {
+            throw new ArgumentException("slutdato skal angives", nameof(endDate));
+        }
+
+        if (endDate < startDate)
+        {
+            throw new ArgumentException("slutdato skal ligge efter startdatoen", nameof(endDate));
+        }
+
+        if (discountPercentage <= 0 || discountPercentage > 100)
+        {
+            throw new ArgumentException("kampagne rabatten må ikke være 0 eller over 100% ", nameof(discountPercentage));
+        }
+
+        if (serviceIds is null || !serviceIds.Any())
+        {
+            throw new ArgumentException("Kampagnen skal gælde for mindst én ydelse.", nameof(serviceIds));
+        }
+
+        if (serviceIds.Contains(Guid.Empty))
+        {
+            throw new ArgumentException("Ydelserne skal have et gyldigt id.", nameof(serviceIds));
+        }
     }
 
-    /* Bruges også af kampagneberegneren. Tjekker om kampagnen gælder for den ydelse */
-    public bool AppliesToService(Guid serviceId)
+    public  bool IsCampaignActive(DateOnly bookingDate)
     {
-        return _services.Any(s => s.ServiceId == serviceId);
+        if (bookingDate >= StartDate && bookingDate <= EndDate)
+
+        {
+            return true;
+        }
+
+        else
+        {
+            return false;
+        }
     }
 
+    // tjek om kampagnen gælder for den valgte service
+    public bool IsThisCampaignValidForThisService(DateOnly bookingDate, Guid serviceId)
+    {
+
+       if (bookingDate == default)
+        {
+            throw new ArgumentException("bookingdato må ikke være tomt", nameof(bookingDate));
+        }
+       
+        if (serviceId == Guid.Empty)
+        {
+            throw new ArgumentException("serviceId må ikke være tomt", nameof(serviceId));
+        }
+
+        bool appliesToService = _services.Any(s => s.ServiceId == serviceId);
+        bool isActiveOnDate = IsCampaignActive(bookingDate);
+
+
+        if (appliesToService == true && isActiveOnDate == true) 
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
 }

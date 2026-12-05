@@ -17,7 +17,10 @@ public static class ServiceRegistrations
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IServiceRepository, ServiceRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<ICampaignRepository, CampaignRepository>();
 
         return services;
     }
+
+    
 }
