@@ -12,10 +12,20 @@ public class UpdateBookingUseCase : IUpdateBookingUseCase
     private readonly IBookingRepository _bookingRepository;
     private readonly IProductRepository _productRepository;
 
-    public UpdateBookingUseCase(IBookingRepository bookingRepository, IProductRepository productRepository)
+    // private readonly IEmployeeRepository _employeeRepository;
+    // private readonly IServiceRepository _serviceRepository;
+
+    public UpdateBookingUseCase(
+        IBookingRepository bookingRepository,
+        IProductRepository productRepository
+        // IEmployeeRepository employeeRepository,
+        // IServiceRepository serviceRepository
+        )
     {
         _bookingRepository = bookingRepository;
         _productRepository = productRepository;
+        // _employeeRepository = employeeRepository;
+        // _serviceRepository = serviceRepository;
     }
 
     public async Task Execute(UpdateBookingDto dto)

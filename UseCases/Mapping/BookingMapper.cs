@@ -16,6 +16,8 @@ internal static class BookingMapper
             Date = booking.Date,
             BookingStatus = booking.BookingStatus,
             OnSite = booking.OnSite
+            // ServiceSum = booking.ServiceSum,
+            // TravelFee = booking.TravelFee
         };
 
         foreach (BookingLine line in booking.BookingLines)
@@ -28,6 +30,8 @@ internal static class BookingMapper
                 ServiceId = line.ServiceId,
                 EmployeeId = line.EmployeeId,
                 Duration = line.Duration
+                // HourlyRate = line.HourlyRate,
+                // LineAmount = line.LineAmount
             };
 
             dto.BookingLines.Add(lineDto);

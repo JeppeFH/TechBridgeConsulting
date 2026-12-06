@@ -3,6 +3,7 @@ using Facade.Commands.Booking;
 using Facade.DTO.Booking;
 using Facade.DTO.Product;
 using Infrastructure.Interfaces;
+using Infrastructure.Repositories;
 
 namespace UseCases.Commands.Booking;
 
@@ -11,10 +12,19 @@ public class CreateBookingUseCase : ICreateBookingUseCase
     private readonly IBookingRepository _bookingRepository;
     private readonly IProductRepository _productRepository;
 
-    public CreateBookingUseCase(IBookingRepository bookingRepository, IProductRepository productRepository)
+    // private readonly IEmployeeRepository _employeeRepository;
+    // private readonly IServiceRepository _serviceRepository;
+
+    public CreateBookingUseCase(
+        IBookingRepository bookingRepository,
+        IProductRepository productRepository
+        /* IEmployeeRepository employeeRepository,
+        IServiceRepository serviceRepository*/)
     {
         _bookingRepository = bookingRepository;
         _productRepository = productRepository;
+        // _employeeRepository = employeeRepository;
+        // _serviceRepository = serviceRepository;
     }
 
     public async Task<Guid> Execute(CreateBookingDto dto)
@@ -30,6 +40,24 @@ public class CreateBookingUseCase : ICreateBookingUseCase
 
         foreach (CreateBookingLineDto line in dto.BookingLines)
         {
+            /* Henter medarbejder og ydelser */
+            // EmployeeEntity? employee = await _employeeRepository.GetById(line.EmployeeId);
+            // ServiceEntity? service = await _serviceRepository.GetByIdAsync(line.ServiceId);
+
+            /*
+            if (employee is null || service is null)
+            {
+                throw new InvalidOperationException("Medarbejder eller ydelse findes ikke.");
+            }
+            */
+
+            /*
+            if (!employee.CanPerform(service.ServiceId))
+            {
+                throw new InvalidOperationException("Medarbejderen kan ikke udføre denne ydelse.");
+            }
+            */
+
             bool isBooked = await _bookingRepository.IsEmployeeBooked(line.EmployeeId, dto.Date);
 
             if (isBooked)
@@ -37,7 +65,10 @@ public class CreateBookingUseCase : ICreateBookingUseCase
                 throw new InvalidOperationException("Denne medarbejder er allerede booked");
             }
 
-            booking.AddBookingLine(line.ServiceId, line.EmployeeId);
+            /* Beregner timeprisen ud fra medarbejderens niveau og ydelsens standardpris */
+            // decimal hourlyRate = employee.CalculateHourlyRate(service.StandardHourlyRate);
+
+            booking.AddBookingLine(line.ServiceId, line.EmployeeId /* hourlyRate */);
         }
 
         foreach (CreateProductLineDto line in dto.ProductLines)

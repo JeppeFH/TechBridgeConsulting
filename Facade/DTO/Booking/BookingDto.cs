@@ -13,4 +13,7 @@ public class BookingDto
     public bool OnSite { get; set; }
     public List<BookingLineDto> BookingLines { get; set; } = new();
     public List<ProductLineDto> ProductLines { get; set; } = new();
+
+    // public decimal ServiceSum { get; set; }
+    // public decimal TravelFee { get; set; }
 }
