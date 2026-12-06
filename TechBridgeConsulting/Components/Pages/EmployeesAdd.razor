@@ -1,0 +1,221 @@
+@page "/opret-ny-medarbejder"
+@rendermode InteractiveServer
+@using Domain.Enums
+@using Facade.Commands.Employee
+@using Facade.Queries.Service
+@using Facade.DTO.Employee
+@using Facade.DTO.Service
+@inject ICreateEmployeeUseCase CreateEmployeeUseCase
+@inject IGetAllServicesQuery GetAllServicesQuery
+
+<PageTitle>Opret ny medarbejder</PageTitle>
+
+<!-- header --> 
+<div class="page-header">
+	<div>
+		<h1>Opret ny medarbejder</h1>
+		<p>Registrér en ny medarbejder med kontaktoplysninger, erfaringsniveau og kompetencer</p>
+	</div>
+	<a href="/medarbejderkartotek" class="btn btn-outline-secondary">
+		<i class="bi bi-arrow-left"></i> Tilbage til kartoteket
+	</a>
+</div>
+
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+	<div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill"></i> @_errorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(_successMessage))
+{
+	<div class="alert alert-success">
+		<i class="bi bi-check-circle-fill"></i> @_successMessage
+		<a href="/medarbejderkartotek" class="alert-link ms-1">Se medarbejderkartoteket</a>
+	</div>
+}
+
+<div class="form-wrapper">
+
+	<!-- Personlige oplysninger -->
+	<div class="panel">
+		<div class="panel-header"><i class="bi bi-person-vcard"></i> Personlige oplysninger</div>
+		<div class="panel-body">
+			<div class="row g-3">
+				<div class="col-md-6">
+					<label class="field-label">Fornavn <span class="required">*</span></label>
+					<input class="form-control" @bind="_createDto.FirstName" />
+				</div>
+				<div class="col-md-6">
+					<label class="field-label">Efternavn <span class="required">*</span></label>
+					<input class="form-control" @bind="_createDto.LastName" />
+				</div>
+				<div class="col-md-6">
+					<label class="field-label">E-mail</label>
+					<input type="email" class="form-control" @bind="_createDto.Email" />
+				</div>
+				<div class="col-md-6">
+					<label class="field-label">Telefon</label>
+					<input class="form-control" @bind="_createDto.PhoneNumber" />
+				</div>
+			</div>
+			<small class="hint"><i class="bi bi-info-circle"></i> Angiv mindst én kontaktoplysning (e-mail eller telefon).</small>
+		</div>
+	</div>
+
+	<!-- 2. Ansættelse og erfaring -->
+	<div class="panel">
+		<div class="panel-header"><i class="bi bi-briefcase"></i> Ansættelse og erfaring</div>
+		<div class="panel-body">
+			<div class="field-label">Ansættelsestype</div>
+			<div class="option-grid">
+				<label class="option-card @(!_createDto.IsFreelancer ? "selected" : "")">
+					<input type="radio" name="employmentType" checked="@(!_createDto.IsFreelancer)"
+						   @onchange="() => _createDto.IsFreelancer = false" />
+					<span class="title"><i class="bi bi-building"></i> Fastansat</span>
+				</label>
+				<label class="option-card @(_createDto.IsFreelancer ? "selected" : "")">
+					<input type="radio" name="employmentType" checked="@_createDto.IsFreelancer"
+						   @onchange="() => _createDto.IsFreelancer = true" />
+					<span class="title"><i class="bi bi-person-workspace"></i> Freelancer</span>
+				</label>
+			</div>
+
+			<div class="field-label mt-3">Erfaringsniveau</div>
+			<div class="option-grid">
+				@foreach (ExperienceLevel level in Enum.GetValues<ExperienceLevel>())
+				{
+					<label class="option-card @(_createDto.ExperienceLevel == level ? "selected" : "")">
+						<input type="radio" name="experienceLevel" checked="@(_createDto.ExperienceLevel == level)"
+							   @onchange="() => _createDto.ExperienceLevel = level" />
+						<span class="badge-level @LevelCss(level)">@LevelText(level)</span>
+					</label>
+				}
+			</div>
+		</div>
+	</div>
+
+	<!-- 3. Kompetencer -->
+	<div class="panel">
+		<div class="panel-header">
+			<i class="bi bi-patch-check"></i> Kompetencer <span class="required">*</span>
+			<span class="float-end text-muted fw-normal small">@_createDto.ServiceIds.Count valgt</span>
+		</div>
+		<div class="panel-body">
+			@if (_services.Count == 0)
+			{
+				<p class="text-muted mb-0">Der er ingen ydelser. <a href="/ydelser">Opret først en ydelse</a>.</p>
+			}
+			else
+			{
+				<div class="competency-grid">
+					@foreach (ReadServiceDto service in _services)
+					{
+						bool isSelected = _createDto.ServiceIds.Contains(service.ServiceId);
+
+						<label class="competency-item @(isSelected ? "selected" : "")">
+							<input type="checkbox" class="form-check-input" checked="@isSelected"
+								   @onchange="e => ToggleService(service.ServiceId, e)" />
+							@service.ServiceName
+						</label>
+					}
+				</div>
+			}
+		</div>
+	</div>
+
+	<!-- Knapper -->
+	<div class="form-actions">
+		<button class="btn btn-outline-secondary" @onclick="Reset">Nulstil</button>
+		<button class="btn btn-primary" @onclick="CreateEmployee" disabled="@_isSaving">
+			<i class="bi bi-person-fill-add"></i> @(_isSaving ? "Opretter..." : "Opret medarbejder")
+		</button>
+	</div>
+</div>
+
+@code
+{
+	private CreateEmployeeDto _createDto = new CreateEmployeeDto();
+	private List<ReadServiceDto> _services = new List<ReadServiceDto>();
+	private string? _errorMessage;
+	private string? _successMessage;
+	private bool _isSaving;
+
+	protected override async Task OnInitializedAsync()
+	{
+		_services = await GetAllServicesQuery.ExecuteAsync();
+	}
+
+	/* Fuldt navn til succesbeskeden */
+	private string FullName => $"{_createDto.FirstName} {_createDto.LastName}".Trim();
+
+	private async Task CreateEmployee()
+	{
+		/* Forhindrer dobbeltoprettelse ved dobbeltklik */
+		if (_isSaving)
+		{
+			return;
+		}
+
+		try
+		{
+			_isSaving = true;
+			_errorMessage = null;
+			_successMessage = null;
+
+			await CreateEmployeeUseCase.Execute(_createDto);
+
+			_successMessage = $"{FullName} er oprettet.";
+			_createDto = new CreateEmployeeDto();
+		}
+		catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+		{
+			_errorMessage = ex.Message;
+		}
+		finally
+		{
+			_isSaving = false;
+		}
+	}
+
+	private void Reset()
+	{
+		_createDto = new CreateEmployeeDto();
+		_errorMessage = null;
+		_successMessage = null;
+	}
+
+	/* Tilføjer eller fjerner en ydelse, når en checkbox ændres */
+	private void ToggleService(Guid serviceId, ChangeEventArgs e)
+	{
+		bool isChecked = e.Value is bool value && value;
+
+		if (isChecked && !_createDto.ServiceIds.Contains(serviceId))
+		{
+			_createDto.ServiceIds.Add(serviceId);
+		}
+		else if (!isChecked)
+		{
+			_createDto.ServiceIds.Remove(serviceId);
+		}
+	}
+
+	/* Danske navne til erfaringsniveauerne */
+	private static string LevelText(ExperienceLevel level) => level switch
+	{
+		ExperienceLevel.Junior => "Junior",
+		ExperienceLevel.Consultant => "Konsulent",
+		ExperienceLevel.Senior => "Senior",
+		ExperienceLevel.ChiefConsultant => "Chefkonsulent",
+		_ => level.ToString()
+	};
+
+	/* Farve på niveau-mærket */
+	private static string LevelCss(ExperienceLevel level) => level switch
+	{
+		ExperienceLevel.Junior => "level-junior",
+		ExperienceLevel.Consultant => "level-consultant",
+		ExperienceLevel.Senior => "level-senior",
+		ExperienceLevel.ChiefConsultant => "level-chief",
+		_ => string.Empty
+	};
+}
