@@ -10,7 +10,7 @@ public class BookingLineTests
 
     private static BookingLine CreateBookingLine()
     {
-        return new BookingLine(_bookingId, _serviceId, _employeeId);
+        return new BookingLine(_bookingId, _serviceId, _employeeId, 1200m);
     }
 
     [Fact]
@@ -28,31 +28,16 @@ public class BookingLineTests
     }
 
     [Fact]
-    public void WhenSetService_ShouldUpdateServiceId()
+    public void WhenCreateBookingLine_WithEmptyServiceId_ShouldThrow()
     {
-        // ARRANGE
-        BookingLine line = CreateBookingLine();
-        Guid newServiceId = Guid.NewGuid();
-
-        // ACT
-        line.SetServiceId(newServiceId);
-
-        // ASSERT
-        Assert.Equal(newServiceId, line.ServiceId);
-
+        // ARRANGE, ACT OG ASSERT
+        Assert.Throws<ArgumentException>(() => new BookingLine(_bookingId, Guid.Empty, _employeeId, 1200m));
     }
 
     [Fact]
-    public void WhenSetEmployeeId_ShouldUpdateEmployeeId()
+    public void WhenCreateBookingLine_WithEmptyEmployeeId_ShouldThrow()
     {
-        // ARRANGE
-        BookingLine line = CreateBookingLine();
-        Guid newEmployeeId = Guid.NewGuid();
-
-        // ACT
-        line.SetEmployeeId(newEmployeeId);
-
-        // ASSERT
-        Assert.Equal(newEmployeeId, line.EmployeeId);
+        // ARRANGE, ACT OG ASSERT
+        Assert.Throws<ArgumentException>(() => new BookingLine(_bookingId, _serviceId, Guid.Empty, 1200m));
     }
 }

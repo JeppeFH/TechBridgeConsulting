@@ -4,5 +4,5 @@ namespace Facade.Queries.Booking;
 
 public interface IGetAllBookingsQuery
 {
-    Task<List<BookingDto>> Execute();
+    Task<List<ReadBookingDto>> Execute();
 }
