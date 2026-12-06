@@ -1,6 +1,8 @@
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">TechBridgeConsulting</a>
+        <a class="navbar-brand" href="">
+            <span class="bi" aria-hidden="true"></span> TechBridge Consulting
+        </a>
     </div>
 </div>
 
@@ -8,18 +10,34 @@
 
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="nav flex-column">
-        <div class="nav-item px-3">
+        <div class="nav-section">Hovedmenu</div>
+
+        <div class="nav-item">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Hjem
+                <span class="bi bi-house-door-fill" aria-hidden="true"></span> Hjem
             </NavLink>
         </div>
 
-		<div class="nav-item px-3">
-        <NavLink class="nav-link" href="ydelser">
-            <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Ydelser
-        </NavLink>
-		</div>
+        <div class="nav-item">
+            <NavLink class="nav-link" href="ydelser">
+                <span class="bi bi-laptop-fill" aria-hidden="true"></span> Ydelser
+            </NavLink>
+        </div>
 
+        <div class="nav-item">
+            <NavLink class="nav-link" href="medarbejderkartotek">
+                <span class="bi bi-people-fill" aria-hidden="true"></span> Medarbejderkartotek
+            </NavLink>
+            <NavLink class="nav-link nav-sub" href="opret-ny-medarbejder">
+                <span class="bi bi-person-fill-add" aria-hidden="true"></span> Opret ny medarbejder
+            </NavLink>
+        </div>
+
+        <div class="nav-item">
+            <NavLink class="nav-link" href="indstillinger">
+                <span class="bi bi-gear-fill" aria-hidden="true"></span> Indstillinger
+            </NavLink>
+        </div>
     </nav>
 </div>
 
