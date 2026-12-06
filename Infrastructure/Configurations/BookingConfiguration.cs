@@ -23,10 +23,11 @@ public class BookingConfiguration : IEntityTypeConfiguration<BookingEntity>
             .HasForeignKey(e => e.BookingId)
             .OnDelete(DeleteBehavior.Cascade);
 
-
         builder.HasMany(e => e.ProductLines).WithOne()
             .HasForeignKey(e => e.BookingId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        //builder.Ignore(e => e.ServiceSum);
+        // builder.Ignore(e => e.TravelFee);
     }
 }

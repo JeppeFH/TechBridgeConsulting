@@ -15,6 +15,10 @@ public class BookingLineConfiguration : IEntityTypeConfiguration<BookingLine>
             HasDefaultValueSql("NEXT VALUE FOR BookingLineNumber");
         builder.HasIndex(e => e.BookingLineNumber).IsUnique();
 
+        // builder.Property(e => e.Duration).HasPrecision(5, 2);      // det som Sandra allerede havde skrevet til dig
+        // builder.Property(e => e.HourlyRate).HasPrecision(18, 2);   
+        // builder.Ignore(e => e.LineAmount);                         
+
         builder.HasOne<ServiceEntity>().WithMany()
             .HasForeignKey(e => e.ServiceId)
             .OnDelete(DeleteBehavior.Restrict);
