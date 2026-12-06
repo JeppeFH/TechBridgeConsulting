@@ -12,6 +12,21 @@ public class BookingEntity
     public bool OnSite { get; private set; }
     public List<BookingLine> BookingLines { get; private set; } = new();
     public List<ProductLine> ProductLines { get; private set; } = new();
+    public decimal TravelFee => OnSite ? 1500m : 0m;
+
+    /* Summen af alle ydelseslinjer (det rabatten beregnes af) */
+    public decimal ServiceSum => BookingLines.Sum(b => b.LineAmount);
+
+    /* Summen af alle produktlinjer */
+    public decimal ProductSum => ProductLines.Sum(p => p.TotalPrice);
+
+    /* Den bedste rabat, gemt som kopi ved oprettelse */
+    public string? DiscountDescription { get; private set; }
+    public decimal DiscountAmount { get; private set; }
+
+    /* Samlet pris: ydelser minus rabat, plus produkter og rejsegebyr */
+    public decimal TotalSum => ServiceSum - DiscountAmount + ProductSum + TravelFee;
+
 
     private BookingEntity()
     {
@@ -57,16 +72,14 @@ public class BookingEntity
         BookingStatus = bookingStatus;
     }
 
-
-
-    public void AddBookingLine(Guid serviceId, Guid employeeId)
+    public void AddBookingLine(Guid serviceId, Guid employeeId, decimal hourlyRate)
     {
         if (BookingLines.Any(e => e.EmployeeId == employeeId))
         {
             throw new InvalidOperationException("Denne medarbejder er allerede booked");
         }
 
-        BookingLine bookingLine = new BookingLine(BookingId, serviceId, employeeId);
+        BookingLine bookingLine = new BookingLine(BookingId, serviceId, employeeId, hourlyRate);
         BookingLines.Add(bookingLine);
     }
 
@@ -82,7 +95,6 @@ public class BookingEntity
         OnSite = onSite;
     }
 
-
     public void RemoveBookingLine(BookingLine bookingLine)
     {
         BookingLines.Remove(bookingLine);
@@ -91,5 +103,16 @@ public class BookingEntity
     public void RemoveProductLine(ProductLine productLine)
     {
         ProductLines.Remove(productLine);
+    }
+
+    public void ApplyDiscountToBooking(string description, decimal amount)
+    {
+        if (amount < 0 || amount > ServiceSum)
+        {
+            throw new ArgumentOutOfRangeException(nameof(amount), "Rabatten skal være mellem 0 og ydelsernes samlede beløb");
+        }
+
+        DiscountDescription = description;
+        DiscountAmount = amount;
     }
 }

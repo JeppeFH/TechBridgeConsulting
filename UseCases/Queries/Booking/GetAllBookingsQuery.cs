@@ -18,15 +18,15 @@ public class GetAllBookingsQuery : IGetAllBookingsQuery
         _productRepository = productRepository;
     }
 
-    public async Task<List<BookingDto>> Execute()
+    public async Task<List<ReadBookingDto>> Execute()
     {
         List<BookingEntity> bookings = await _bookingRepository.GetAll();
         List<ProductEntity> products = await _productRepository.GetAll();
-        List<BookingDto> bookingDtos = new();
+        List<ReadBookingDto> bookingDtos = new();
 
         foreach (BookingEntity booking in bookings)
         {
-            BookingDto dto = BookingMapper.ToDto(booking);
+            ReadBookingDto dto = BookingMapper.ToDto(booking);
 
             foreach (ProductLineDto line in dto.ProductLines)
             {

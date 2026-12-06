@@ -10,27 +10,27 @@ public class BookingLine
     public decimal Duration { get; private set; }
 
     /*  Timeprisen på bookingtidspunktet. Gemmes, så senere prisændringer ikke ændrer bookingen */
-    // public decimal HourlyRate { get; private set; }
+    public decimal HourlyRate { get; private set; }
 
     /* Linepris beregnes, gemmes ikke i databasen */
-    // public decimal LineAmount => HourlyRate * Duration;
+    public decimal LineAmount => HourlyRate * Duration;
 
     private BookingLine()
     {
 
     }
 
-    internal BookingLine(Guid bookingId, Guid serviceId, Guid employeeId /*decimal hourlyRate*/)
+    internal BookingLine(Guid bookingId, Guid serviceId, Guid employeeId, decimal hourlyRate)
     {
         BookingLineId = Guid.NewGuid();
         BookingId = bookingId;
         SetServiceId(serviceId);
         SetEmployeeId(employeeId);
         Duration = 7.5M;
-        // HourlyRate = hourlyRate;
+        HourlyRate = hourlyRate;
     }
 
-    public void SetServiceId(Guid serviceId)
+    private void SetServiceId(Guid serviceId)
     {
         if (serviceId == Guid.Empty)
         {
@@ -40,7 +40,7 @@ public class BookingLine
         ServiceId = serviceId;
     }
 
-    public void SetEmployeeId(Guid employeeId)
+    private void SetEmployeeId(Guid employeeId)
     {
         if (employeeId == Guid.Empty)
         {

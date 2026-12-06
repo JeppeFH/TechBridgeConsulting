@@ -18,7 +18,7 @@ public class GetBookingByIdQuery : IGetBookingByIdQuery
         _productRepository = productRepository;
     }
 
-    public async Task<BookingDto?> Execute(Guid bookingId)
+    public async Task<ReadBookingDto?> Execute(Guid bookingId)
     {
         BookingEntity? booking = await _bookingRepository.GetById(bookingId);
 
@@ -27,7 +27,7 @@ public class GetBookingByIdQuery : IGetBookingByIdQuery
             return null;
         }
 
-        BookingDto dto = BookingMapper.ToDto(booking);
+        ReadBookingDto dto = BookingMapper.ToDto(booking);
 
         foreach (ProductLineDto line in dto.ProductLines)
         {

@@ -11,21 +11,20 @@ public class UpdateBookingUseCase : IUpdateBookingUseCase
 {
     private readonly IBookingRepository _bookingRepository;
     private readonly IProductRepository _productRepository;
-
-    // private readonly IEmployeeRepository _employeeRepository;
-    // private readonly IServiceRepository _serviceRepository;
+    private readonly IEmployeeRepository _employeeRepository;
+    private readonly IServiceRepository _serviceRepository;
 
     public UpdateBookingUseCase(
         IBookingRepository bookingRepository,
-        IProductRepository productRepository
-        // IEmployeeRepository employeeRepository,
-        // IServiceRepository serviceRepository
+        IProductRepository productRepository,
+        IEmployeeRepository employeeRepository,
+        IServiceRepository serviceRepository
         )
     {
         _bookingRepository = bookingRepository;
         _productRepository = productRepository;
-        // _employeeRepository = employeeRepository;
-        // _serviceRepository = serviceRepository;
+        _employeeRepository = employeeRepository;
+        _serviceRepository = serviceRepository;
     }
 
     public async Task Execute(UpdateBookingDto dto)
@@ -75,38 +74,38 @@ public class UpdateBookingUseCase : IUpdateBookingUseCase
             booking.SetDate(dto.Date);
         }
 
+        /* Fjern linjer der er slettet eller hvor medarbejder/ydelser er ændret */
+        // En skiftet linje fjernes og tilføjes som en ny linje, så den f.eks. får ny timepris
         foreach (BookingLine line in booking.BookingLines.ToList())
         {
-            if (!dto.BookingLines.Any(e => e.BookingLineId == line.BookingLineId))
+            UpdateBookingLineDto? existingLine = dto.BookingLines.FirstOrDefault(e => e.BookingLineId == line.BookingLineId);
+
+            bool isRemoved = existingLine is null;
+            bool isChanged = existingLine is not null
+                && (existingLine.ServiceId != line.ServiceId || existingLine.EmployeeId != line.EmployeeId);
+
+            if (isRemoved || isChanged)
             {
                 booking.RemoveBookingLine(line);
             }
         }
 
+        /* Tilføje nye linjer, og de skiftede linjer med beregnet timepris */
+        // Uændret linjer findes stadig i booking.BookingLines, og beholder deres gamle timepris
         foreach (UpdateBookingLineDto line in dto.BookingLines)
         {
-            if (line.BookingLineId is not null)
+            bool stillOnBooking = booking.BookingLines.Any(b => b.BookingLineId == line.BookingLineId);
+
+            if (stillOnBooking)
             {
-                BookingLine? existingLine = booking.BookingLines.FirstOrDefault(e => e.BookingLineId == line.BookingLineId);
-
-                if (existingLine is null)
-                {
-                    throw new InvalidOperationException("Denne bookinglinje findes ikke");
-                }
-
-                existingLine.SetServiceId(line.ServiceId);
-                existingLine.SetEmployeeId(line.EmployeeId);
+                continue;
             }
+
+            decimal hourlyRate = await CalculateHourlyRate(line.ServiceId, line.EmployeeId);
+            booking.AddBookingLine(line.ServiceId, line.EmployeeId, hourlyRate);
         }
 
-        foreach (UpdateBookingLineDto line in dto.BookingLines)
-        {
-            if (line.BookingLineId is null)
-            {
-                booking.AddBookingLine(line.ServiceId, line.EmployeeId);
-            }
-        }
-
+        
         foreach (ProductLine line in booking.ProductLines.ToList())
         {
             if (!dto.ProductLines.Any(e => e.ProductLineId == line.ProductLineId))
@@ -148,5 +147,24 @@ public class UpdateBookingUseCase : IUpdateBookingUseCase
         }
 
         await _bookingRepository.Update(booking);
+    }
+
+    /* Henter medarbejdere og ydelser og beregner timepriser */
+    private async Task<decimal> CalculateHourlyRate(Guid serviceId, Guid employeeId)
+    {
+        EmployeeEntity? employee = await _employeeRepository.GetById(employeeId);
+        ServiceEntity? service = await _serviceRepository.GetByIdAsync(serviceId);
+
+        if (employee is null || service is null)
+        {
+            throw new InvalidOperationException("Medarbejder eller ydelse findes ikke.");
+        }
+
+        if (!employee.CanPerform(service.ServiceId))
+        {
+            throw new InvalidOperationException("Medarbejderen kan ikke udføre denne ydelse.");
+        }
+
+        return employee.CalculateHourlyRate(service.StandardHourlyRate);
     }
 }
