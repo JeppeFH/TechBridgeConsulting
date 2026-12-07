@@ -61,12 +61,21 @@
 			{
 				"" => new List<Crumb> { new Crumb("Hjem", "/") },
 				"ydelser" => new List<Crumb> { new Crumb("Ydelser", "/ydelser") },
+
 				"medarbejderkartotek" => new List<Crumb> { new Crumb("Medarbejderkartotek", "/medarbejderkartotek") },
 				"opret-ny-medarbejder" => new List<Crumb>
 				{
 					new Crumb("Medarbejderkartotek", "/medarbejderkartotek"),
 					new Crumb("Opret ny medarbejder", "/opret-ny-medarbejder")
 				},
+
+				"kampagnestyring" => new List<Crumb> { new Crumb("Kampagnestyring", "/kampagnestyring") },
+				"opret-ny-kampagne" => new List<Crumb>
+				{
+					new Crumb("Kampagnestyring", "/kampagnestyring"),
+					new Crumb("Opret ny kampagne", "/opret-ny-kampagne")
+				},
+
 				"indstillinger" => new List<Crumb> { new Crumb("Indstillinger", "/indstillinger") },
 				_ => new List<Crumb>()
 			};

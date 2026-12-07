@@ -2,7 +2,7 @@ using Facade.DTO.Campaign;
 
 namespace Facade.Queries.Campaign;
 
-public interface IGetAllCampaignQuery
+public interface IGetAllCampaignsQuery
 {
     Task<List<ReadCampaignDto>> ExecuteAsync();
 }
