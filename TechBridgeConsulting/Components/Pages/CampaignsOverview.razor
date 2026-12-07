@@ -1,0 +1,287 @@
+@page "/kampagnestyring"
+@rendermode InteractiveServer
+@using System.Globalization
+@using Domain.Enums
+@using Facade.Commands.Campaign
+@using Facade.Queries.Campaign
+@using Facade.DTO.Campaign
+@using Facade.Queries.Service
+@using Facade.DTO.Service
+@inject IUpdateCampaignUseCase UpdateCampaignUseCase
+@inject IGetAllCampaignsQuery GetAllCampaignsQuery
+@inject IGetAllServicesQuery GetAllServicesQuery
+
+<PageTitle>Kampagnestyring</PageTitle>
+
+@* Header *@
+<div class="page-header">
+	<div>
+		<h1>Kampagnestyring</h1>
+		<p>Administration af kampagner, rabatsatser og omfattede ydelser</p>
+	</div>
+	<a href="/opret-ny-kampagne" class="btn btn-primary">
+		<i class="bi bi-plus-lg"></i> Opret ny kampagne
+	</a>
+</div>
+
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+	<div class="alert alert-danger">@_errorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(_successMessage))
+{
+	<div class="alert alert-success">@_successMessage</div>
+}
+
+@* Filter *@
+<div class="filter-bar">
+	<select class="form-select" @bind="_statusFilter">
+		<option value="">Alle kampagner</option>
+		<option value="aktiv">Kun aktive</option>
+	</select>
+
+	<span class="result-count">Viser @FilteredCampaigns.Count() af @_campaigns.Count kampagner</span>
+</div>
+
+<div class="row g-4">
+	@* Venstre: liste over kampagner *@
+	<div class="col-lg-7">
+		<div class="panel">
+			<div class="panel-header">
+				<i class="bi bi-megaphone-fill"></i> Kampagner
+			</div>
+
+			<table class="table campaign-table mb-0">
+				<thead>
+					<tr>
+						<th>Kampagne</th>
+						<th>Type</th>
+						<th>Status</th>
+						<th>Periode</th>
+					</tr>
+				</thead>
+				<tbody>
+					@foreach (ReadCampaignDto campaign in FilteredCampaigns)
+					{
+						<tr class="@(campaign.CampaignId == _selectedId ? "selected" : "")"
+							@onclick="() => SelectCampaign(campaign)">
+							<td>
+								<div class="campaign-cell">
+									<span class="avatar">@campaign.DiscountPercentage.ToString("0.##")%</span>
+									<div class="name">@campaign.Name</div>
+								</div>
+							</td>
+							<td><span class="badge-type">@CampaignTypeText(campaign.Type)</span></td>
+							<td><span class="badge-status @StatusCss(campaign)">@StatusText(campaign)</span></td>
+							<td class="period">@FormatDate(campaign.StartDate) – @FormatDate(campaign.EndDate)</td>
+						</tr>
+					}
+
+					@if (!FilteredCampaigns.Any())
+					{
+						<tr>
+							<td colspan="4" class="text-center text-muted py-4">Der er ingen kampagner at vise.</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	@* Højre: rediger valgt kampagne *@
+	<div class="col-lg-5">
+		@if (_editDto is null)
+		{
+			<div class="panel detail-panel empty">
+				<i class="bi bi-megaphone"></i>
+				<p class="mt-2 mb-0">Vælg en kampagne i listen for at redigere den.</p>
+			</div>
+		}
+		else
+		{
+			<div class="panel detail-panel">
+				<div class="detail-label">Rediger kampagne</div>
+				<h2 class="mb-3">@_editDto.Name</h2>
+
+				<div class="row">
+					<div class="col-12 mb-2">
+						<label>Kampagnenavn</label>
+						<input class="form-control" @bind="_editDto.Name" />
+					</div>
+					<div class="col-sm-6 mb-2">
+						<label>Kampagnetype</label>
+						<select class="form-select" @bind="_editDto.Type">
+							@foreach (CampaignType type in Enum.GetValues<CampaignType>())
+							{
+								<option value="@type">@CampaignTypeText(type)</option>
+							}
+						</select>
+					</div>
+					<div class="col-sm-6 mb-2">
+						<label>Rabat i %</label>
+						<input type="number" min="1" max="100" class="form-control" @bind="_editDto.DiscountPercentage" />
+					</div>
+					<div class="col-sm-6 mb-2">
+						<label>Startdato</label>
+						<input type="date" class="form-control" @bind="_editDto.StartDate" />
+					</div>
+					<div class="col-sm-6 mb-2">
+						<label>Slutdato</label>
+						<input type="date" class="form-control" @bind="_editDto.EndDate" />
+					</div>
+				</div>
+
+				<div class="detail-section mt-2">
+					<div class="section-title">Omfattede ydelser</div>
+					@foreach (ReadServiceDto service in _services)
+					{
+						<div class="form-check">
+							<input type="checkbox" class="form-check-input" id="edit-@service.ServiceId"
+								   checked="@_editDto.ServiceIds.Contains(service.ServiceId)"
+								   @onchange="e => ToggleService(service.ServiceId, e)" />
+							<label class="form-check-label" for="edit-@service.ServiceId">@service.ServiceName</label>
+						</div>
+					}
+				</div>
+
+				<div class="d-flex gap-2">
+					<button class="btn btn-primary" @onclick="UpdateCampaign">
+						<i class="bi bi-check-lg"></i> Gem ændringer
+					</button>
+					<button class="btn btn-outline-secondary" @onclick="CancelEdit">Annuller</button>
+				</div>
+			</div>
+		}
+	</div>
+</div>
+
+@code
+{
+	private List<ReadCampaignDto> _campaigns = new List<ReadCampaignDto>();
+	private List<ReadServiceDto> _services = new List<ReadServiceDto>();
+	private UpdateCampaignDto? _editDto;
+	private Guid? _selectedId;
+
+	private string _statusFilter = string.Empty;
+	private string? _errorMessage;
+	private string? _successMessage;
+
+	private static readonly CultureInfo Danish = new CultureInfo("da-DK");
+	private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+
+	protected override async Task OnInitializedAsync()
+	{
+		_services = await GetAllServicesQuery.ExecuteAsync();
+		await LoadCampaigns();
+	}
+
+	private async Task LoadCampaigns()
+	{
+		_campaigns = await GetAllCampaignsQuery.ExecuteAsync();
+	}
+
+	/* Filtrerer på aktive. Nyeste startdato øverst */
+	private IEnumerable<ReadCampaignDto> FilteredCampaigns
+	{
+		get
+		{
+			IEnumerable<ReadCampaignDto> result = _campaigns;
+
+			if (_statusFilter == "aktiv")
+			{
+				result = result.Where(IsActive);
+			}
+
+			return result.OrderByDescending(c => c.StartDate);
+		}
+	}
+
+	/* Kopierer den valgte kampagne over i redigeringsformularen */
+	private void SelectCampaign(ReadCampaignDto campaign)
+	{
+		_selectedId = campaign.CampaignId;
+		_errorMessage = null;
+		_successMessage = null;
+
+		_editDto = new UpdateCampaignDto
+		{
+			CampaignId = campaign.CampaignId,
+			Name = campaign.Name,
+			Type = campaign.Type,
+			StartDate = campaign.StartDate,
+			EndDate = campaign.EndDate,
+			DiscountPercentage = campaign.DiscountPercentage,
+			ServiceIds = campaign.ServiceIds.ToList()   // kopi, så listen ikke ændres før der gemmes
+		};
+	}
+
+	private void CancelEdit()
+	{
+		_editDto = null;
+		_selectedId = null;
+	}
+
+	private async Task UpdateCampaign()
+	{
+		if (_editDto is null)
+		{
+			return;
+		}
+
+		try
+		{
+			_errorMessage = null;
+			_successMessage = null;
+			await UpdateCampaignUseCase.ExecuteAsync(_editDto);
+			_successMessage = "Ændringerne er gemt.";
+			_editDto = null;
+			await LoadCampaigns();
+		}
+		catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+		{
+			_errorMessage = ex.Message;
+		}
+	}
+
+	/* Tilføjer eller fjerner en ydelse når en checkbox ændres */
+	private void ToggleService(Guid serviceId, ChangeEventArgs e)
+	{
+		if (_editDto is null)
+		{
+			return;
+		}
+
+		bool isChecked = e.Value is bool value && value;
+
+		if (isChecked && !_editDto.ServiceIds.Contains(serviceId))
+		{
+			_editDto.ServiceIds.Add(serviceId);
+		}
+		else if (!isChecked)
+		{
+			_editDto.ServiceIds.Remove(serviceId);
+		}
+	}
+
+	/* En kampagne er aktiv hvis dags dato ligger i perioden */
+	private static bool IsActive(ReadCampaignDto campaign) =>
+		campaign.StartDate <= Today && campaign.EndDate >= Today;
+
+	private static string StatusText(ReadCampaignDto campaign) =>
+		IsActive(campaign) ? "Aktiv" : campaign.StartDate > Today ? "Kommende" : "Udløbet";
+
+	private static string StatusCss(ReadCampaignDto campaign) =>
+		IsActive(campaign) ? "status-active" : campaign.StartDate > Today ? "status-upcoming" : "status-expired";
+
+	private static string FormatDate(DateOnly date) => date.ToString("d. MMM yyyy", Danish);
+
+	/* Danske navne til kampagnetyperne */
+	private static string CampaignTypeText(CampaignType type) => type switch
+	{
+		CampaignType.Seasonal => "Sæson",
+		CampaignType.Entrepreneur => "Iværksætter",
+		CampaignType.Capacity => "Kapacitet",
+		_ => type.ToString()
+	};
+}

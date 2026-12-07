@@ -1,0 +1,206 @@
+@page "/opret-ny-kampagne"
+@rendermode InteractiveServer
+@using Domain.Enums
+@using Facade.Commands.Campaign
+@using Facade.Queries.Service
+@using Facade.DTO.Campaign
+@using Facade.DTO.Service
+@inject ICreateCampaignUseCase CreateCampaignUseCase
+@inject IGetAllServicesQuery GetAllServicesQuery
+
+<PageTitle>Opret ny kampagne</PageTitle>
+
+<!-- Header -->
+<header class="page-header">
+	<div>
+		<h1>Opret ny kampagne</h1>
+		<p>Registrér en tidsbegrænset rabat på udvalgte ydelser</p>
+	</div>
+	<a href="/kampagnestyring" class="btn btn-outline-secondary">
+		<i class="bi bi-arrow-left"></i> Tilbage til kampagnestyring
+	</a>
+</header>
+
+<!-- Popup beskeder -->
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+	<div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill"></i> @_errorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(_successMessage))
+{
+	<div class="alert alert-success">
+		<i class="bi bi-check-circle-fill"></i> @_successMessage
+		<a href="/kampagnestyring" class="alert-link ms-1">Se kampagnestyring</a>
+	</div>
+}
+
+<!-- Formular til oprettelse af kampagne -->
+<section class="form-panel">
+	<h2><span class="dot"></span> Opret ny kampagne</h2>
+	<p class="subtitle">Rabatten gælder for bookinger på de valgte ydelser i kampagneperioden.</p>
+
+	<div class="row g-4">
+
+		<!-- Kampagneoplysninger -->
+		<div class="col-lg-6">
+			<label class="field-label">Kampagnenavn <span class="required">*</span></label>
+			<input class="form-control" placeholder="F.eks. Efterårskampagne 2026" @bind="_createDto.Name" />
+			<small class="hint">Vises på bookingen som beskrivelse af rabatten.</small>
+
+			<label class="field-label mt-3">Kampagnetype <span class="required">*</span></label>
+			<select class="form-select" @bind="_createDto.Type">
+				@foreach (CampaignType type in Enum.GetValues<CampaignType>())
+				{
+					<option value="@type">@CampaignTypeText(type)</option>
+				}
+			</select>
+
+			<label class="field-label mt-3">Rabatsats i % <span class="required">*</span></label>
+			<div class="input-group">
+				<input type="number" min="1" max="100" step="1" class="form-control" @bind="_createDto.DiscountPercentage" />
+				<span class="input-group-text">%</span>
+			</div>
+
+			<div class="row g-3 mt-0">
+				<div class="col-sm-6">
+					<label class="field-label">Startdato <span class="required">*</span></label>
+					<input type="date" class="form-control" @bind="_createDto.StartDate" />
+				</div>
+				<div class="col-sm-6">
+					<label class="field-label">Slutdato <span class="required">*</span></label>
+					<input type="date" class="form-control" @bind="_createDto.EndDate" />
+				</div>
+			</div>
+		</div>
+
+		<!-- Omfattede ydelser -->
+		<div class="col-lg-6">
+			<div class="d-flex justify-content-between align-items-baseline">
+				<h3>Omfattede ydelser <span class="required">*</span></h3>
+			</div>
+			<small class="hint mb-2">Vælg de ydelser, rabatten skal trækkes fra. @_createDto.ServiceIds.Count valgt.</small>
+
+			@if (_services.Count == 0)
+			{
+				<p class="text-muted">Der findes ingen ydelser. <a href="/ydelser">Opret først en ydelse</a>.</p>
+			}
+
+			@foreach (ReadServiceDto service in _services)
+			{
+				bool isSelected = _createDto.ServiceIds.Contains(service.ServiceId);
+
+				<label class="service-item @(isSelected ? "selected" : "")">
+					<input type="checkbox" class="form-check-input" checked="@isSelected"
+						   @onchange="e => ToggleService(service.ServiceId, e)" />
+					<span class="name">@service.ServiceName</span>
+					<span class="price">
+						@service.StandardHourlyRate.ToString("N0") kr/t
+						@if (isSelected)
+						{
+							<strong> → @DiscountedRate(service.StandardHourlyRate).ToString("N0") kr/t</strong>
+						}
+					</span>
+				</label>
+			}
+		</div>
+	</div>
+
+	@* Knapper *@
+	<div class="form-actions">
+		<button class="btn btn-outline-secondary" @onclick="Reset">Nulstil</button>
+		<button class="btn btn-primary" @onclick="CreateCampaign" disabled="@_isSaving">
+			<i class="bi"></i> @(_isSaving ? "Opretter..." : "Opret kampagne")
+		</button>
+	</div>
+</section>
+
+@code {
+	private CreateCampaignDto _createDto = NewDto();
+	private List<ReadServiceDto> _services = new List<ReadServiceDto>();
+	private string? _errorMessage;
+	private string? _successMessage;
+	private bool _isSaving;
+
+	protected override async Task OnInitializedAsync()
+	{
+		_services = await GetAllServicesQuery.ExecuteAsync();
+	}
+
+	/* Ny tom tom formular */
+	private static CreateCampaignDto NewDto()
+	{
+		DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+
+		return new CreateCampaignDto
+			{
+				StartDate = today,
+				EndDate = today.AddDays(30)
+			};
+	}
+
+	private async Task CreateCampaign()
+	{
+		/* Forhindrer dobbeltoprettelse ved dobbeltklik */
+		if (_isSaving)
+		{
+			return;
+		}
+
+		try
+		{
+			_isSaving = true;
+			_errorMessage = null;
+			_successMessage = null;
+
+			await CreateCampaignUseCase.ExecuteAsync(_createDto);
+
+			_successMessage = $"{_createDto.Name.Trim()} er oprettet.";
+			_createDto = NewDto();
+		}
+		catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+		{
+			_errorMessage = ex.Message;
+		}
+		finally
+		{
+			_isSaving = false;
+		}
+	}
+
+	private void Reset()
+	{
+		_createDto = NewDto();
+		_errorMessage = null;
+		_successMessage = null;
+	}
+
+	/* Tilføjer eller fjerner en ydelse når en checkbox ændres */
+	private void ToggleService(Guid serviceId, ChangeEventArgs e)
+	{
+		bool isChecked = e.Value is bool value && value;
+
+		if (isChecked && !_createDto.ServiceIds.Contains(serviceId))
+		{
+			_createDto.ServiceIds.Add(serviceId);
+		}
+		else if (!isChecked)
+		{
+			_createDto.ServiceIds.Remove(serviceId);
+		}
+	}
+
+	/* Timepris efter kampagnerabat (kun til visning) */
+	private decimal DiscountedRate(decimal standardRate) =>
+		Math.Round(standardRate * (1 - _createDto.DiscountPercentage / 100), 0, MidpointRounding.AwayFromZero);
+
+
+	/* Oversat engelsk kampagnetypenavne til dansk */
+	private static string CampaignTypeText(CampaignType type) => type switch
+	{
+		CampaignType.Seasonal => "Sæsonkampagne",
+		CampaignType.Entrepreneur => "Iværksætterrabat",
+		CampaignType.Capacity => "Kapacitetsrabat",
+		_ => type.ToString()
+	};
+}
