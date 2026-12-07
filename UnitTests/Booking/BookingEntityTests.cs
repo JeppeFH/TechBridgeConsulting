@@ -71,7 +71,7 @@ public class BookingEntityTests
         BookingEntity booking = CreateBooking();
 
         // ACT
-        booking.AddBookingLine(_serviceId, _employeeId);
+        booking.AddBookingLine(_serviceId, _employeeId, 1200m);
 
         // Assert
         BookingLine line = Assert.Single(booking.BookingLines);
@@ -85,7 +85,7 @@ public class BookingEntityTests
     {
         // Arrange
         BookingEntity booking = CreateBooking();
-        booking.AddBookingLine(_serviceId, _employeeId);
+        booking.AddBookingLine(_serviceId, _employeeId, 1200m);
         BookingLine line = booking.BookingLines[0];
 
         // ACT
@@ -100,11 +100,11 @@ public class BookingEntityTests
     {
         // ARRANGE
         BookingEntity booking = CreateBooking();
-        booking.AddBookingLine(_serviceId, _employeeId);
+        booking.AddBookingLine(_serviceId, _employeeId, 1200m);
         Guid newServiceId = Guid.NewGuid();
 
         // ACT OG ASSERT
-        Assert.Throws<InvalidOperationException>(() => booking.AddBookingLine(newServiceId, _employeeId));
+        Assert.Throws<InvalidOperationException>(() => booking.AddBookingLine(newServiceId, _employeeId, 1200m));
         Assert.Single(booking.BookingLines);
     }
 

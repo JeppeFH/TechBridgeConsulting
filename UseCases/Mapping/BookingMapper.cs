@@ -6,28 +6,36 @@ namespace UseCases.Mapping;
 
 internal static class BookingMapper
 {
-    public static BookingDto ToDto(BookingEntity booking)
+    public static ReadBookingDto ToDto(BookingEntity booking)
     {
-        BookingDto dto = new BookingDto
+        ReadBookingDto dto = new ReadBookingDto
         {
             BookingId = booking.BookingId,
             BookingNumber = booking.BookingNumber,
             CustomerId = booking.CustomerId,
             Date = booking.Date,
             BookingStatus = booking.BookingStatus,
-            OnSite = booking.OnSite
+            OnSite = booking.OnSite,
+            TravelFee = booking.TravelFee,
+            ServiceSum = booking.ServiceSum,
+            ProductSum = booking.ProductSum,
+            DiscountAmount = booking.DiscountAmount,
+            DiscountDescription = booking.DiscountDescription ?? string.Empty,
+            TotalSum = booking.TotalSum
         };
 
         foreach (BookingLine line in booking.BookingLines)
         {
-            BookingLineDto lineDto = new BookingLineDto
+            ReadBookingLineDto lineDto = new ReadBookingLineDto
             {
                 BookingLineId = line.BookingLineId,
                 BookingLineNumber = line.BookingLineNumber,
                 BookingId = line.BookingId,
                 ServiceId = line.ServiceId,
                 EmployeeId = line.EmployeeId,
-                Duration = line.Duration
+                Duration = line.Duration,
+                HourlyRate = line.HourlyRate,
+                LineAmount = line.LineAmount
             };
 
             dto.BookingLines.Add(lineDto);

@@ -90,18 +90,13 @@ public class BookingRepository : IBookingRepository
 
         foreach (BookingLine line in booking.BookingLines)
         {
-            BookingLine? existingLine = existing.BookingLines.FirstOrDefault(e => e.BookingLineId == line.BookingLineId);
+            bool existingLine = existing.BookingLines.Any(e => e.BookingLineId == line.BookingLineId);
 
-            if (existingLine is null)
+            /* Nye linjer (inkl. opdaterede, som har fået ny id) tilføjes. Eksisterende linjer er uændret */
+            if (!existingLine)
             {
                 existing.BookingLines.Add(line);
                 context.Add(line);
-            }
-            else
-            {
-                existingLine.SetServiceId(line.ServiceId);
-                existingLine.SetEmployeeId(line.EmployeeId);
-
             }
         }
 

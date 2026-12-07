@@ -2,40 +2,34 @@ using Microsoft.Extensions.DependencyInjection;
 
 using Facade.Commands.Employee;
 using Facade.Queries.Employee;
-using Facade.Commands.Booking;
-using Facade.Queries.Booking;
 using UseCases.Commands.Employee;
 using UseCases.Queries.Employee;
-using UseCases.Commands.Booking;
-using UseCases.Queries.Booking;
-
-using UseCases.Commands.Service;
-using UseCases.Queries.Service;
-using Facade.Commands.Service;
-using Facade.Queries.Service;
-
-using Facade.Commands.Product;
-using Facade.Queries.Product;
-using UseCases.Commands.Product;
-using UseCases.Queries.Product;
-
-using UseCases.Commands.Service;
-using UseCases.Queries.Service;
-using Facade.Commands.Service;
-using Facade.Queries.Service;
-
-using Facade.Commands.Product;
-using Facade.Queries.Product;
-using UseCases.Commands.Product;
-using UseCases.Queries.Product;
 
 using Facade.Commands.Customer;
 using UseCases.Commands.Customer;
 using Facade.Queries.Customer;
 using UseCases.Queries.Customer;
 
+using UseCases.Commands.Service;
+using UseCases.Queries.Service;
+using Facade.Commands.Service;
+using Facade.Queries.Service;
+
+using Facade.Commands.Product;
+using Facade.Queries.Product;
+using UseCases.Commands.Product;
+using UseCases.Queries.Product;
+
 using Facade.Commands.Campaign;
 using UseCases.Commands.Campaign;
+
+using Facade.Commands.Booking;
+using Facade.Queries.Booking;
+using UseCases.Commands.Booking;
+using UseCases.Queries.Booking;
+
+using Facade.Queries.Discount;
+using UseCases.Queries.Discount;
 
 namespace UseCases;
 
@@ -55,8 +49,6 @@ public static class ServiceRegistrations
         services.AddScoped<IGetAllCustomersQuery, GetAllCustomersQuery>();
         services.AddScoped<IGetCustomerByIdQuery, GetCustomerByIdQuery>();
 
-
-
         /* Ydelser */
         services.AddScoped<ICreateServiceUseCase, CreateServiceUseCase>();
         services.AddScoped<IUpdateServiceUseCase, UpdateServiceUseCase>();
@@ -73,12 +65,14 @@ public static class ServiceRegistrations
         services.AddScoped<ICreateCampaignUseCase, CreateCampaignUseCase>();
         services.AddScoped<IUpdateCampaignUseCase, UpdateCampaignUseCase>();
         
-
         /* Booking */
         services.AddScoped<ICreateBookingUseCase, CreateBookingUseCase>();
         services.AddScoped<IUpdateBookingUseCase, UpdateBookingUseCase>();
         services.AddScoped<IGetAllBookingsQuery, GetAllBookingsQuery>();
         services.AddScoped<IGetBookingByIdQuery, GetBookingByIdQuery>();
+
+        /* Rabat */
+        services.AddScoped<IGetBestDiscountQuery, GetBestDiscountQuery>();
 
         return services;
     }

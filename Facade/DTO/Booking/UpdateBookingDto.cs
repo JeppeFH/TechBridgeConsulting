@@ -11,6 +11,4 @@ public class UpdateBookingDto
     public bool OnSite { get; set; }
     public List<UpdateBookingLineDto> BookingLines { get; set; } = new();
     public List<UpdateProductLineDto> ProductLines { get; set; } = new();
-
-
 }
