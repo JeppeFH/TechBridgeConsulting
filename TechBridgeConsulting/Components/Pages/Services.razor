@@ -9,21 +9,30 @@
 
 <h3>Ydelser</h3>
 
+<div class="card mb-4">
+
+<div class="card-body">
+
 @if (!string.IsNullOrEmpty(_errorMessage))
 {
 	<div class="alert alert-danger">@_errorMessage</div>
 }
 
 <h4>Opret ydelse</h4>
-<div class="mb-3">
+<EditForm Model="_createDto" OnValidSubmit="CreateService">
+    <DataAnnotationsValidator />
     <label>Ydelsenavn</label>
-    <input class="form-control" @bind="_createDto.ServiceName" />
+    <InputText class="form-control" @bind-Value="_createDto.ServiceName" />
     <label>Standardtimepris</label>
-    <input type="number" class="form-control" @bind="_createDto.StandardHourlyRate" />
+    <InputNumber class="form-control" @bind-Value="_createDto.StandardHourlyRate" />
     <label>Standardvarighed (timer)</label>
-    <input type="number" step="0.5" class="form-control" @bind="_createDto.StandardDuration" />
-    <button class="btn btn-primary mt-2" @onclick="CreateService">Opret ydelse</button>
+    <InputNumber step="0.5" class="form-control" @bind-Value="_createDto.StandardDuration" />
+    <button type="submit" class="btn btn-primary mt-2">Opret ydelse</button>
+</EditForm>
+    </div>
 </div>
+
+
 
 <hr />
 
@@ -70,13 +79,19 @@
 	</div>
 }
 
+@if (!string.IsNullOrEmpty(_successMessage))
+{
+<div class="alert alert-success">@_successMessage</div>
+}
+
 @code
 {
-	private List<ReadServiceDto> _services = new List<ReadServiceDto>();
-	private CreateServiceDto _createDto = new CreateServiceDto { StandardDuration = 7.5m };
+    private List<ReadServiceDto> _services = new List<ReadServiceDto>();
+    private CreateServiceDto _createDto = new CreateServiceDto { StandardDuration = 7.5m };
 	private UpdateServiceDto? _editDto;
 	private string _search = string.Empty;
 	private string? _errorMessage;
+    private string? _successMessage;
 
 	protected override async Task OnInitializedAsync()
 	{
@@ -103,9 +118,11 @@
 		try
 		{
 			_errorMessage = null;
+            _successMessage = null;
 			await CreateServiceUseCase.ExecuteAsync(_createDto);
 			_createDto = new CreateServiceDto { StandardDuration = 7.5m };
 			await LoadServices();
+            _successMessage = "Ydelse oprettet!";
 		}
 		catch (ArgumentException ex)
 		{
@@ -134,9 +151,11 @@
 		try
 		{
 			_errorMessage = null;
+            _successMessage = null;
 			await UpdateServiceUseCase.ExecuteAsync(_editDto);
 			_editDto = null;
 			await LoadServices();
+            _successMessage = "Ydelse opdateret!";
 		}
 		catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
 		{
