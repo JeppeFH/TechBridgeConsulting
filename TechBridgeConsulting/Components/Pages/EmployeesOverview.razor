@@ -1,0 +1,392 @@
+@page "/medarbejderkartotek"
+@rendermode InteractiveServer
+@using Domain.Enums
+@using Facade.Commands.Employee
+@using Facade.Queries.Employee
+@using Facade.Queries.Service
+@using Facade.DTO.Employee
+@using Facade.DTO.Service
+@inject IUpdateEmployeeUseCase UpdateEmployeeUseCase
+@inject IGetAllEmployeesQuery GetAllEmployeesQuery
+@inject IGetAllServicesQuery GetAllServicesQuery
+
+<PageTitle>Medarbejderkartotek</PageTitle>
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1>Medarbejderkartotek</h1>
+        <p>Administration af konsulenter, erfaringsniveauer og kompetencer</p>
+    </div>
+    <a href="/opret-ny-medarbejder" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Opret ny medarbejder
+    </a>
+</div>
+
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(_successMessage))
+{
+    <div class="alert alert-success">@_successMessage</div>
+}
+
+<!-- Søgning og fultre -->
+<div class="filter-bar">
+    <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input class="form-control" placeholder="Søg på nummer, navn eller e-mail"
+               @bind="_search" @bind:event="oninput" />
+    </div>
+
+    <select class="form-select" @bind="_levelFilter">
+        <option value="">Alle niveauer</option>
+        @foreach (ExperienceLevel level in Enum.GetValues<ExperienceLevel>())
+        {
+            <option value="@level">@LevelText(level)</option>
+        }
+    </select>
+
+    <select class="form-select" @bind="_serviceFilter">
+        <option value="">Alle ydelser</option>
+        @foreach (ReadServiceDto service in _services)
+        {
+            <option value="@service.ServiceId">@service.ServiceName</option>
+        }
+    </select>
+
+    <select class="form-select" @bind="_typeFilter">
+        <option value="">Alle typer</option>
+        <option value="ansat">Fastansatte</option>
+        <option value="freelancer">Freelancere</option>
+    </select>
+
+    <span class="result-count">Viser @FilteredEmployees.Count() af @_employees.Count medarbejdere</span>
+</div>
+
+<div class="row g-4">
+
+    <!-- Til venstre: liste over medarbejdere -->
+    <div class="col-lg-7">
+        <div class="panel">
+            <div class="panel-header">
+                <i class="bi bi-people-fill"></i> Registrerede medarbejdere
+            </div>
+
+            <table class="table employee-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Medarbejder</th>
+                        <th>Niveau</th>
+                        <th>Type</th>
+                        <th class="text-center">Kompetencer</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (ReadEmployeeDto employee in FilteredEmployees)
+                    {
+                        <tr class="@(employee.EmployeeId == _selectedId ? "selected" : "")"
+                            @onclick="() => SelectEmployee(employee)">
+                            <td>
+                                <div class="employee-cell">
+                                    <span class="avatar">@Initials(employee)</span>
+                                    <div>
+                                        <div class="name">@employee.FullName</div>
+                                        <div class="sub">Medarbejdernr. @employee.EmployeeNumber</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge-level @LevelCss(employee.ExperienceLevel)">@LevelText(employee.ExperienceLevel)</span>
+                            </td>
+                            <td>@(employee.IsFreelancer ? "Freelancer" : "Fastansat")</td>
+                            <td class="text-center fw-semibold">@employee.ServiceIds.Count</td>
+                        </tr>
+                    }
+
+                    @if (!FilteredEmployees.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">Ingen medarbejdere matcher søgningen.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Til højre: detaljer om valgt medarbejder -->
+    <div class="col-lg-5">
+        @if (SelectedEmployee is null)
+        {
+            <div class="panel detail-panel empty">
+                <i class="bi bi-person-badge"></i>
+                <p class="mt-2 mb-0">Vælg en medarbejder i listen for at se flere oplysninger.</p>
+            </div>
+        }
+        else if (_editDto is null)
+        {
+            <div class="panel detail-panel">
+                <div class="detail-label">Valgt medarbejder</div>
+                <div class="detail-top">
+                    <h2>@SelectedEmployee.FullName</h2>
+                    <span class="avatar large">@Initials(SelectedEmployee)</span>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge-level @LevelCss(SelectedEmployee.ExperienceLevel)">@LevelText(SelectedEmployee.ExperienceLevel)</span>
+                    <span class="badge-type @(SelectedEmployee.IsFreelancer ? "freelancer" : "")">
+                        @(SelectedEmployee.IsFreelancer ? "Freelancer" : "Fastansat")
+                    </span>
+                    <span class="badge-type">Medarbejdernr. @SelectedEmployee.EmployeeNumber</span>
+                </div>
+
+                <div class="detail-section">
+                    <div class="section-title">Kontaktoplysninger</div>
+                    <div class="contact-line"><i class="bi bi-envelope"></i> @SelectedEmployee.Email</div>
+                    <div class="contact-line"><i class="bi bi-telephone"></i> @SelectedEmployee.PhoneNumber</div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="section-title">Kompetencer (@SelectedEmployee.ServiceIds.Count)</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (ReadServiceDto service in ServicesFor(SelectedEmployee))
+                        {
+                            <span class="chip"><i class="bi bi-check2"></i> @service.ServiceName</span>
+                        }
+                    </div>
+                </div>
+
+                <button class="btn btn-outline-primary w-100" @onclick="StartEdit">
+                    <i class="bi bi-pencil-square"></i> Rediger oplysninger
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="panel detail-panel">
+                <div class="detail-label">Rediger medarbejder</div>
+                <h2 class="mb-3">@SelectedEmployee.FullName</h2>
+
+                <div class="row">
+                    <div class="col-sm-6 mb-2">
+                        <label>Fornavn</label>
+                        <input class="form-control" @bind="_editDto.FirstName" />
+                    </div>
+                    <div class="col-sm-6 mb-2">
+                        <label>Efternavn</label>
+                        <input class="form-control" @bind="_editDto.LastName" />
+                    </div>
+                    <div class="col-sm-6 mb-2">
+                        <label>E-mail</label>
+                        <input type="email" class="form-control" @bind="_editDto.Email" />
+                    </div>
+                    <div class="col-sm-6 mb-2">
+                        <label>Telefon</label>
+                        <input class="form-control" @bind="_editDto.PhoneNumber" />
+                    </div>
+                    <div class="col-sm-6 mb-2">
+                        <label>Erfaringsniveau</label>
+                        <select class="form-select" @bind="_editDto.ExperienceLevel">
+                            @foreach (ExperienceLevel level in Enum.GetValues<ExperienceLevel>())
+                            {
+                                <option value="@level">@LevelText(level)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-6 mb-2 d-flex align-items-end">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="editFreelancer" @bind="_editDto.IsFreelancer" />
+                            <label class="form-check-label" for="editFreelancer">Freelancer</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section mt-2">
+                    <div class="section-title">Kompetencer</div>
+                    @foreach (ReadServiceDto service in _services)
+                    {
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="edit-@service.ServiceId"
+                                   checked="@_editDto.ServiceIds.Contains(service.ServiceId)"
+                                   @onchange="e => ToggleService(_editDto.ServiceIds, service.ServiceId, e)" />
+                            <label class="form-check-label" for="edit-@service.ServiceId">@service.ServiceName</label>
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary flex-fill" @onclick="UpdateEmployee">
+                        <i class="bi bi-check-lg"></i> Gem ændringer
+                    </button>
+                    <button class="btn btn-outline-secondary" @onclick="() => _editDto = null">Annuller</button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code
+{
+    private List<ReadEmployeeDto> _employees = new List<ReadEmployeeDto>();
+    private List<ReadServiceDto> _services = new List<ReadServiceDto>();
+    private UpdateEmployeeDto? _editDto;
+    private Guid? _selectedId;
+
+    private string _search = string.Empty;
+    private string _levelFilter = string.Empty;
+    private string _serviceFilter = string.Empty;
+    private string _typeFilter = string.Empty;
+
+    private string? _errorMessage;
+    private string? _successMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _services = await GetAllServicesQuery.ExecuteAsync();
+        await LoadEmployees();
+    }
+
+    private async Task LoadEmployees()
+    {
+        _employees = await GetAllEmployeesQuery.Execute();
+    }
+
+    /* Den medarbejder der er klikket på i listen */
+    private ReadEmployeeDto? SelectedEmployee =>
+        _employees.FirstOrDefault(e => e.EmployeeId == _selectedId);
+
+    /* Søgning og filtre lægges oven på hinanden */
+    private IEnumerable<ReadEmployeeDto> FilteredEmployees
+    {
+        get
+        {
+            IEnumerable<ReadEmployeeDto> result = _employees;
+
+            if (!string.IsNullOrWhiteSpace(_search))
+            {
+                result = result.Where(e =>
+                    e.EmployeeNumber.ToString().Contains(_search) ||
+                    e.FullName.Contains(_search, StringComparison.OrdinalIgnoreCase) ||
+                    e.Email.Contains(_search, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (_levelFilter != string.Empty)
+            {
+                result = result.Where(e => e.ExperienceLevel.ToString() == _levelFilter);
+            }
+
+            if (Guid.TryParse(_serviceFilter, out Guid serviceId))
+            {
+                result = result.Where(e => e.ServiceIds.Contains(serviceId));
+            }
+
+            if (_typeFilter == "freelancer")
+            {
+                result = result.Where(e => e.IsFreelancer);
+            }
+            else if (_typeFilter == "ansat")
+            {
+                result = result.Where(e => !e.IsFreelancer);
+            }
+
+            return result.OrderBy(e => e.EmployeeNumber);
+        }
+    }
+
+    private void SelectEmployee(ReadEmployeeDto employee)
+    {
+        _selectedId = employee.EmployeeId;
+        _editDto = null;
+        _errorMessage = null;
+        _successMessage = null;
+    }
+
+    /* Kopierer den valgte medarbejder over i redigeringsformularen */
+    private void StartEdit()
+    {
+        if (SelectedEmployee is null)
+        {
+            return;
+        }
+
+        _editDto = new UpdateEmployeeDto
+        {
+            EmployeeId = SelectedEmployee.EmployeeId,
+            FirstName = SelectedEmployee.FirstName,
+            LastName = SelectedEmployee.LastName,
+            Email = SelectedEmployee.Email,
+            PhoneNumber = SelectedEmployee.PhoneNumber,
+            IsFreelancer = SelectedEmployee.IsFreelancer,
+            ExperienceLevel = SelectedEmployee.ExperienceLevel,
+            ServiceIds = SelectedEmployee.ServiceIds.ToList()   // kopi, så listen ikke ændres før der gemmes
+        };
+    }
+
+    private async Task UpdateEmployee()
+    {
+        if (_editDto is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _errorMessage = null;
+            _successMessage = null;
+            await UpdateEmployeeUseCase.Execute(_editDto);
+            _successMessage = "Ændringerne er gemt.";
+            _editDto = null;
+            await LoadEmployees();
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+        {
+            _errorMessage = ex.Message;
+        }
+    }
+
+    /* Tilføjer eller fjerner en ydelse fra listen, når en checkbox ændres */
+    private void ToggleService(List<Guid> serviceIds, Guid serviceId, ChangeEventArgs e)
+    {
+        bool isChecked = e.Value is bool value && value;
+
+        if (isChecked && !serviceIds.Contains(serviceId))
+        {
+            serviceIds.Add(serviceId);
+        }
+        else if (!isChecked)
+        {
+            serviceIds.Remove(serviceId);
+        }
+    }
+
+    /* Ydelserne som medarbejderen kan udføre */
+    private IEnumerable<ReadServiceDto> ServicesFor(ReadEmployeeDto employee) =>
+        _services.Where(s => employee.ServiceIds.Contains(s.ServiceId));
+
+    /* Forbogstaver til den lille firkant, fx "JH" */
+    private static string Initials(ReadEmployeeDto employee) =>
+        $"{employee.FirstName.FirstOrDefault()}{employee.LastName.FirstOrDefault()}".ToUpper();
+
+    /* Danske navne til erfaringsniveauerne */
+    private static string LevelText(ExperienceLevel level) => level switch
+    {
+        ExperienceLevel.Junior => "Junior",
+        ExperienceLevel.Consultant => "Konsulent",
+        ExperienceLevel.Senior => "Senior",
+        ExperienceLevel.ChiefConsultant => "Chefkonsulent",
+        _ => level.ToString()
+    };
+
+    /* Farve på niveau-mærket */
+    private static string LevelCss(ExperienceLevel level) => level switch
+    {
+        ExperienceLevel.Junior => "level-junior",
+        ExperienceLevel.Consultant => "level-consultant",
+        ExperienceLevel.Senior => "level-senior",
+        ExperienceLevel.ChiefConsultant => "level-chief",
+        _ => string.Empty
+    };
+}

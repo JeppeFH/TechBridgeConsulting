@@ -4,6 +4,7 @@ namespace Domain;
 public class ProductLine
 {
     public Guid ProductLineId { get; private set; }
+    public Guid BookingId { get; private set; }
     public Guid ProductId { get; private set; }
     public int Quantity { get; private set; }
     public decimal ProductPrice { get; private set; }
@@ -13,7 +14,7 @@ public class ProductLine
     private ProductLine() { }
 
     /* Er sat som internal for at det kun er domænet som kan lave den (og senere booking) */
-    internal ProductLine(ProductEntity product, int quantity)
+    internal ProductLine(Guid bookingId, ProductEntity product, int quantity)
     {
         ArgumentNullException.ThrowIfNull(product);
 
@@ -21,6 +22,7 @@ public class ProductLine
         ProductId = product.ProductId;
         ProductPrice = product.Price; // Gemmes så senere prisændringer ikke påvirker booking
         ChangeQuantity(quantity);
+        BookingId = bookingId;
     }
 
     public void ChangeQuantity(int quantity)

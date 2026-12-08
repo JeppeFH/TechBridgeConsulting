@@ -1,23 +1,94 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@using System.Globalization
+@inject NavigationManager Navigation
 
 <div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+	<div class="sidebar">
+		<NavMenu />
+	</div>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
+	<main>
+		<div class="top-row px-4">
+			<nav class="breadcrumb-bar" aria-label="Sti">
+				<a href="/">TechBridge</a>
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
+				@for (int i = 0; i < Crumbs.Count; i++)
+				{
+					Crumb crumb = Crumbs[i];
+					<span class="separator">/</span>
+
+					@if (i == Crumbs.Count - 1)
+					{
+						<span class="current">@crumb.Title</span>
+					}
+					else
+					{
+						<a href="@crumb.Href">@crumb.Title</a>
+					}
+				}
+			</nav>
+
+			<div class="date-box">
+				<i class="bi bi-calendar3"></i>
+				<span>@Today</span>
+			</div>
+		</div>
+
+		<article class="content px-4">
+			@Body
+		</article>
+	</main>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+	En fejl er opstået.
+	<a href="." class="reload">Genindlæs</a>
+	<span class="dismiss">🗙</span>
 </div>
+
+@code {
+	/* Et led i stien øverst: titel og link */
+	private record Crumb(string Title, string Href);
+
+	/* Finder stien ud fra den side man er på */
+	private List<Crumb> Crumbs
+	{
+		get
+		{
+			string path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?')[0].ToLower();
+
+			return path switch
+			{
+				"" => new List<Crumb> { new Crumb("Hjem", "/") },
+				"ydelser" => new List<Crumb> { new Crumb("Ydelser", "/ydelser") },
+
+				"medarbejderkartotek" => new List<Crumb> { new Crumb("Medarbejderkartotek", "/medarbejderkartotek") },
+				"opret-ny-medarbejder" => new List<Crumb>
+				{
+					new Crumb("Medarbejderkartotek", "/medarbejderkartotek"),
+					new Crumb("Opret ny medarbejder", "/opret-ny-medarbejder")
+				},
+
+				"kampagnestyring" => new List<Crumb> { new Crumb("Kampagnestyring", "/kampagnestyring") },
+				"opret-ny-kampagne" => new List<Crumb>
+				{
+					new Crumb("Kampagnestyring", "/kampagnestyring"),
+					new Crumb("Opret ny kampagne", "/opret-ny-kampagne")
+				},
+
+				"indstillinger" => new List<Crumb> { new Crumb("Indstillinger", "/indstillinger") },
+				_ => new List<Crumb>()
+			};
+		}
+	}
+
+	/* Dato */
+	private static string Today
+	{
+		get
+		{
+			string text = DateTime.Today.ToString("dddd, d. MMMM yyyy", new CultureInfo("da-DK"));
+			return char.ToUpper(text[0]) + text[1..];
+		}
+	}
+}

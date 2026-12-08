@@ -1,0 +1,201 @@
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+}
+
+  .page-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.25rem;
+  }
+
+  .page-header p {
+    color: #64748b;
+    margin: 0;
+  }
+
+/* Filter */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+  .filter-bar .form-select {
+    width: auto;
+    min-width: 180px;
+  }
+
+.result-count {
+  margin-left: auto;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+/* Hvide bokse */
+.panel {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 1rem 1.25rem;
+  font-weight: 600;
+  color: #0f172a;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+  .panel-header i {
+    color: #2563eb;
+    margin-right: 0.5rem;
+  }
+
+/* Listen */
+.campaign-table thead th {
+  background-color: #f8fafc;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.75rem 1.25rem;
+}
+
+.campaign-table tbody td {
+  padding: 0.85rem 1.25rem;
+  vertical-align: middle;
+}
+
+.campaign-table tbody tr {
+  cursor: pointer;
+}
+
+  .campaign-table tbody tr:hover td {
+    background-color: #f8fafc;
+  }
+
+  .campaign-table tbody tr.selected td {
+    background-color: #eff6ff;
+  }
+
+.campaign-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+  .campaign-cell .name {
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+.period {
+  font-size: 0.85rem;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+/* Firkant med rabatprocent */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  height: 2.25rem;
+  border-radius: 6px;
+  background-color: #e0e7ff;
+  color: #1e3a8a;
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.campaign-table tr.selected .avatar {
+  background-color: #1d4ed8;
+  color: #ffffff;
+}
+
+/* Mærker for type og status */
+.badge-type,
+.badge-status {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-type {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.status-active {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.status-upcoming {
+  background-color: #e0e7ff;
+  color: #3730a3;
+}
+
+.status-expired {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+
+/* Redigeringsboksen til højre */
+.detail-panel {
+  border-top: 4px solid #1d4ed8;
+  padding: 1.25rem;
+}
+
+  .detail-panel.empty {
+    text-align: center;
+    color: #64748b;
+    padding: 3rem 1.25rem;
+  }
+
+    .detail-panel.empty i {
+      font-size: 2.5rem;
+      color: #cbd5e1;
+    }
+
+  .detail-panel h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+.detail-label,
+.section-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.section-title {
+  margin-bottom: 0.6rem;
+}
+
+.detail-section {
+  background-color: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
