@@ -1,11 +1,11 @@
 <Solution>
-  <Folder Name="/Docs/" />
-  <Folder Name="/Docs/Decisions/">
-    <File Path="0000-skabelon.md" />
-    <File Path="0001-domain-centric-architecture.md" />
-    <File Path="0002-blazor-server-frem-for-webassembly.md" />
-    <File Path="0003-AddDbContextFactory-frem-for-AddDbContext.md" />
-    <File Path="0004-trådsikkerhed.md" />
+    <Folder Name="/Docs/Decisions/">
+    <File Path="Docs/Decisions/0000-skabelon.md" />
+    <File Path="Docs/Decisions/0001-domain-centric-architecture.md" />
+    <File Path="Docs/Decisions/0002-blazor-server-frem-for-webassembly.md" />
+    <File Path="Docs/Decisions/0003-AddDbContextFactory-frem-for-AddDbContext.md" />
+    <File Path="Docs/Decisions/0004-trådsikkerhed.md" />
+    <File Path="Docs/Decisions/0005-id-og-nummer.md" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
