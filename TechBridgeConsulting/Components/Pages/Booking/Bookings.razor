@@ -1,0 +1,130 @@
+@page "/bookinger"
+@rendermode InteractiveServer
+@using Domain.Enums
+@using Facade.DTO.Customer
+@using Facade.Queries.Customer
+@using Facade.DTO.Booking
+@using Facade.Queries.Booking
+@inject IGetAllBookingsQuery getAllBookingsQuery
+@inject IGetAllCustomersQuery getAllCustomersQuery
+
+<h3>Bookings</h3>
+
+<a class="btn btn-primary mb-3" href="opret-booking">Opret Booking
+</a>
+
+<div class="mb-3">
+    <input class="form-control mb-2" placeholder="Søg efter booking" @bind="_search" @bind:event="oninput"/>
+    <button class="btn btn-secondary" @onclick="ToggleShowAll">@(_showAll ? "Vis aktuelle bookinger" : "Vis alle bookinger")</button>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Bookingnummer</th>
+            <th>Kunde</th>
+            <th>Dato</th>
+            <th>Status</th>
+            <th>Listepris</th>
+            <th>Gældende rabat</th>
+            <th>Rabatbeløb</th>
+            <th>Samlet pris</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (ReadBookingDto booking in FilteredBookings)
+        {
+            <tr>
+                <td>@booking.BookingNumber</td>
+                <td>@GetCustomerName(booking.CustomerId)</td>
+                <td>@booking.Date.ToString("dd/MM/yyyy")</td>
+                <td>@GetStatusName(booking.BookingStatus)</td>
+                <td>@((booking.ServiceSum + booking.ProductSum + booking.TravelFee).ToString("N2")) kr.</td>
+                <td>@(string.IsNullOrEmpty(booking.DiscountDescription) ? "Ingen rabat" : booking.DiscountDescription)</td>
+                <td>@booking.DiscountAmount.ToString("N2") kr.</td>
+                <td>@booking.TotalSum.ToString("N2") kr.</td>
+                <td>
+                    <a class="btn btn-sm btn-secondary" href="rediger-booking/@booking.BookingId">Rediger</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<ReadBookingDto> _bookings = new List<ReadBookingDto>();
+    private List<ReadCustomerDto> _customers = new List<ReadCustomerDto>();
+    private bool _showAll = false;
+    private string _search = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadBookings();
+    }
+
+    private async Task LoadBookings()
+    {
+        _bookings = await getAllBookingsQuery.Execute();
+        _customers = await getAllCustomersQuery.Execute();
+    }
+
+    private IEnumerable<ReadBookingDto> FilteredBookings
+    {
+        get
+        {
+            List<ReadBookingDto> filteredBookings = new List<ReadBookingDto>();
+            foreach (ReadBookingDto booking in _bookings)
+            {
+                if (!_showAll && booking.BookingStatus != BookingStatusEnum.Created && booking.BookingStatus != BookingStatusEnum.Confirmed)
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrWhiteSpace(_search) && !booking.BookingNumber.ToString().Contains(_search) &&
+                    !GetCustomerName(booking.CustomerId).Contains(_search, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                filteredBookings.Add(booking);
+            }
+            return filteredBookings;
+        }
+    }
+
+    private void ToggleShowAll()
+    {
+        _showAll = !_showAll;
+    }
+
+    private string GetCustomerName(Guid customerId)
+    {
+        ReadCustomerDto? customer = _customers.FirstOrDefault(e => e.CustomerId == customerId);
+        if (customer is null)
+        {
+            return "Dette id findes ikke";
+        }
+
+        return customer.CompanyName;
+    }
+
+    private string GetStatusName(BookingStatusEnum status)
+    {
+        switch (status)
+        {
+            case BookingStatusEnum.Created:
+                return "Oprettet";
+                case BookingStatusEnum.Confirmed:
+                return "Bekræftet";
+                case BookingStatusEnum.Completed:
+                return "Gennemført";
+                case BookingStatusEnum.Cancelled:
+                return "Aflyst";
+                case BookingStatusEnum.Absent:
+                return "Udeblevet";
+                default:
+                    return "Denne status findes ikke";
+        }
+    }
+}

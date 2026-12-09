@@ -1,0 +1,263 @@
+@page "/rediger-booking/{BookingId:guid}"
+@rendermode InteractiveServer
+@using Domain.Enums
+@using Facade.DTO.Booking
+@using Facade.Commands.Booking
+@using Facade.DTO.Customer
+@using Facade.Queries.Customer
+@using Facade.DTO.Service
+@using Facade.Queries.Service
+@using Facade.DTO.Employee
+@using Facade.Queries.Employee
+@using Facade.DTO.Product
+@using Facade.Queries.Product
+@using Facade.Queries.Booking
+@inject IGetBookingByIdQuery getBookingByIdQuery
+@inject IUpdateBookingUseCase updateBookingUseCase
+@inject IGetAllCustomersQuery getAllCustomersQuery
+@inject IGetAllServicesQuery getAllServicesQuery
+@inject IGetAllEmployeesQuery getAllEmployeesQuery
+@inject IGetAllProductsQuery getAllProductsQuery
+@inject NavigationManager navigationManager
+
+<h3>Rediger booking</h3>
+
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+
+@if (_booking is not null)
+{
+    <h3>Oplysninger</h3>
+    <div class="mb-3">
+        <label>Bookingnummer</label>
+        <p>@_booking.BookingNumber</p>
+
+        <label>Kunde</label>
+        <p>@GetCustomerName(_booking.CustomerId)</p>
+        <label>Bookingdato</label>
+        <input type="date" class="form-control" @bind="_updateDto.Date"/>
+        <label>Status</label>
+        <select class="form-select" @bind="_updateDto.BookingStatus">
+            <option value="@BookingStatusEnum.Created">Oprettet</option>
+            <option value="@BookingStatusEnum.Confirmed">Bekræftet</option>
+            <option value="@BookingStatusEnum.Completed">Gennemført</option>
+            <option value="@BookingStatusEnum.Cancelled">Aflyst</option>
+            <option value="@BookingStatusEnum.Absent">Udeblevet</option>
+        </select>
+
+        <div class="form-check mt-2">
+        <input type="checkbox" class="form-check-input" @bind="_updateDto.OnSite"/>
+        <label class="form-check-label">On-site</label>
+        </div>
+
+    </div>
+
+    <hr/>
+
+    <h3>Bookinglinjer</h3>
+
+    @foreach (UpdateBookingLineDto line in _updateDto.BookingLines)
+    {
+        <div class="border rounded p-3 mb-3" @key="line">
+            <label>ydelse</label>
+            <select class="form-select" @bind="line.ServiceId" @bind:after="() => ResetEmployee(line)">
+                <option value="@Guid.Empty">Vælg ydelse</option>
+
+                @foreach (ReadServiceDto service in _services)
+                {
+                    <option value="@service.ServiceId">@service.ServiceName</option>
+                }
+            </select>
+
+            <label>Medarbejder</label>
+            <select class="form-select" @bind="line.EmployeeId">
+                <option value="@Guid.Empty">Vælg medarbejder</option>
+                @foreach (ReadEmployeeDto employee in GetQualifiedEmployees(line.ServiceId))
+                {
+                    <option value="@employee.EmployeeId">@employee.FullName</option>
+                }
+            </select>
+
+            <button class="btn btn-danger btn-sm mt-2" @onclick="() => RemoveBookingLine(line)">Slet linje</button>
+
+        </div>
+    }
+
+    <button class="btn btn-secondary mb-3" @onclick="AddBookingLine">Tilføj linje</button>
+
+    <hr/>
+
+    <h3>Produktlinjer</h3>
+
+    @foreach (UpdateProductLineDto line in _updateDto.ProductLines)
+    {
+        <div class="border rounded p-3 mb-3" @key="line">
+            <label>Product</label>
+            <select class="form-select" @bind="line.ProductId" disabled="@(line.ProductLineId is not null)">
+                <option value="@Guid.Empty">Vælg Produkt</option>
+
+                @foreach (ProductDto product in _products)
+                {
+                    <option value="@product.ProductId">@product.Name</option>
+                }
+            </select>
+
+            <label>Antal</label>
+            <input type="number" min="1" step="1" class="form-control" @bind="line.Quantity"/>
+            <button class="btn btn-danger btn-sm mt-2" @onclick="() => RemoveProductLine(line)">Slet linje</button>
+
+        </div>
+    }
+
+    <button class="btn btn-secondary mb-3" @onclick="AddProductLine">Tilføj linje</button>
+
+    <hr/>
+
+    <h3>Gemt prisoversigt</h3>
+    <p>Gældende rabat: @(string.IsNullOrEmpty(_booking.DiscountDescription) ? "Ingen rabat" : _booking.DiscountDescription)</p>
+    <p>Rabat: @_booking.DiscountAmount.ToString("N2") kr.</p>
+    <p>SamletPris: @_booking.TotalSum.ToString("N2") kr.</p>
+
+    <hr/>
+
+    <button class="btn btn-primary" @onclick="SaveBooking">Gem booking</button>
+}
+
+<a class="btn btn-secondary" href="bookinger">Annuller</a>
+
+@code
+{
+    [Parameter]
+    public Guid BookingId { get; set; }
+    private ReadBookingDto? _booking;
+    private UpdateBookingDto _updateDto = new UpdateBookingDto();
+    private List<ReadCustomerDto> _customers = new List<ReadCustomerDto>();
+    private List<ReadEmployeeDto> _employees = new List<ReadEmployeeDto>();
+    private List<ReadServiceDto> _services = new List<ReadServiceDto>();
+    private List<ProductDto> _products = new List<ProductDto>();
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _customers = await getAllCustomersQuery.Execute();
+        _services = await getAllServicesQuery.ExecuteAsync();
+        _employees = await getAllEmployeesQuery.Execute();
+        _products = await getAllProductsQuery.Execute();
+
+        await LoadBooking();
+    }
+
+    private async Task LoadBooking()
+    {
+        _booking = await getBookingByIdQuery.Execute(BookingId);
+        if(_booking is null)
+        {
+            _errorMessage = "Dette id findes ikke";
+            return;
+        }
+
+        _updateDto = new UpdateBookingDto
+        {
+            BookingId = _booking.BookingId,
+            Date = _booking.Date,
+            BookingStatus = _booking.BookingStatus,
+            OnSite = _booking.OnSite
+        };
+
+        foreach (ReadBookingLineDto line in _booking.BookingLines)
+        {
+            UpdateBookingLineDto updateLine = new UpdateBookingLineDto
+                {
+                    BookingLineId = line.BookingLineId,
+                    ServiceId = line.ServiceId,
+                    EmployeeId = line.EmployeeId,
+                    HourlyRate = line.HourlyRate
+                };
+
+            _updateDto.BookingLines.Add(updateLine);
+        }
+
+        foreach (ProductLineDto line in _booking.ProductLines)
+        {
+            UpdateProductLineDto updateLine = new UpdateProductLineDto
+                {
+                    ProductLineId = line.ProductLineId,
+                    ProductId = line.ProductId,
+                    Quantity = line.Quantity
+                };
+
+            _updateDto.ProductLines.Add(updateLine);
+        }
+
+    }
+
+    private string GetCustomerName(Guid customerId)
+    {
+        ReadCustomerDto? customer = _customers.FirstOrDefault(e => e.CustomerId == customerId);
+        if (customer is null)
+        {
+            return "Denne kunde findes ikke";
+        }
+        return customer.CompanyName;
+    }
+
+    private void AddBookingLine()
+    {
+        _updateDto.BookingLines.Add(new UpdateBookingLineDto());
+    }
+
+    private void RemoveBookingLine(UpdateBookingLineDto line)
+    {
+        _updateDto.BookingLines.Remove(line);
+    }
+
+    private List<ReadEmployeeDto> GetQualifiedEmployees(Guid serviceId)
+    {
+        List<ReadEmployeeDto> qualifiedEmployees = new List<ReadEmployeeDto>();
+
+        foreach (ReadEmployeeDto employee in _employees)
+        {
+            if (employee.ServiceIds.Contains(serviceId))
+            {
+                qualifiedEmployees.Add(employee);
+            }
+        }
+
+        return qualifiedEmployees;
+    }
+
+    private void ResetEmployee(UpdateBookingLineDto line)
+    {
+        line.EmployeeId = Guid.Empty;
+    }
+
+    private void AddProductLine()
+    {
+        UpdateProductLineDto line = new UpdateProductLineDto
+            {
+                Quantity = 1
+            };
+        _updateDto.ProductLines.Add(line);
+    }
+
+    private void RemoveProductLine(UpdateProductLineDto line)
+    {
+        _updateDto.ProductLines.Remove(line);
+    }
+
+    private async Task SaveBooking()
+    {
+        try
+        {
+            _errorMessage = null;
+            await updateBookingUseCase.Execute(_updateDto);
+            navigationManager.NavigateTo("/bookinger");
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+        {
+            _errorMessage = ex.Message;
+        }
+    }
+}
