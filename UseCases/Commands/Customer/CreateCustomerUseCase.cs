@@ -22,6 +22,14 @@ public class CreateCustomerUseCase : ICreateCustomerUseCase
         //Sikrer at dto'en ikke er null
         ArgumentNullException.ThrowIfNull(dto);
 
+        /* CVR skal være unikt tjekkes her så brugeren får en besked i stedet for databasefejl */
+        List<CustomerEntity> customers = await _customerRepository.GetAll();
+
+        if (customers.Any(c => c.CvrNumber == dto.CvrNumber.Trim()))
+        {
+            throw new InvalidOperationException("Der findes allerede en kunde med dette CVR-nummer.");
+        }
+
         VOContactInfo contactInfo = new VOContactInfo(dto.Email, dto.PhoneNumber);
         VOCustomerAddress address = new VOCustomerAddress(
             dto.Street,
