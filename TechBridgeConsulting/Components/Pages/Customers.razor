@@ -7,7 +7,7 @@
 @inject IUpdateCustomerUseCase UpdateCustomerUseCase
 @inject IGetAllCustomersQuery GetAllCustomersQuery
 
-<h3>Customer</h3>
+<h3>Kunde Kartotek</h3>
 
 <div class="card mb-4">
 
@@ -21,27 +21,27 @@
         <h4>Opret Kunde</h4>
         <EditForm Model="_createDto" OnValidSubmit="CreateCustomer">
             <DataAnnotationsValidator />
-            <label>Cvr Number</label>
+            <label>Cvr Nummer</label>
             <InputText class="form-control" @bind-Value="_createDto.CvrNumber" />
-            <label>FoundingDate</label>
+            <label>Stiftelsesdato</label>
             <InputDate class="form-control" @bind-Value="_createDto.FoundingDate" />
-            <label>ContactPerson</label>
+            <label>Kontaktperson</label>
             <InputText class="form-control" @bind-Value="_createDto.ContactPerson" />
-            <label>Street</label>
+            <label>gadenavn</label>
             <InputText class="form-control" @bind-Value="_createDto.Street" />
-            <label>House Number</label>
+            <label>Hus Nr.</label>
             <InputText class="form-control" @bind-Value="_createDto.HouseNumber" />
-            <label>Postal Code</label>
+            <label>Postnr</label>
             <InputText class="form-control" @bind-Value="_createDto.PostalCode" />
-            <label>City</label>
+            <label>By</label>
             <InputText class="form-control" @bind-Value="_createDto.City" />
-            <label>Company Name</label>
+            <label>Firma Navn</label>
             <InputText class="form-control" @bind-Value="_createDto.CompanyName" />
             <label>Email</label>
             <InputText class="form-control" @bind-Value="_createDto.Email" />
-            <label>PhoneNumber</label>
+            <label>telefonnummer</label>
             <InputText class="form-control" @bind-Value="_createDto.PhoneNumber" />
-            <label>Notes</label>
+            <label>Noter</label>
             <InputText class="form-control" @bind-Value="_createDto.Notes" />
             <button type="submit" class="btn btn-primary mt-2">Opret kunde</button>
         </EditForm>
@@ -96,12 +96,28 @@
 {
     <h4>Rediger kunde</h4>
     <div class="mb-3">
-        <label>Navn</label>
+        <label>Cvr Nummer</label>
+        <input class="form-control" @bind="_editDto.CvrNumber" />
+        <label>Stiftelsesdato</label>
+        <input class="form-control" @bind="_editDto.FoundingDate" />
+        <label>Kontaktperson</label>
+        <input class="form-control" @bind="_editDto.ContactPerson" />
+        <label>gadenavn</label>
+        <input class="form-control" @bind="_editDto.Street" />
+        <label>Hus Nr.</label>
+        <input class="form-control" @bind="_editDto.HouseNumber" />
+        <label>Postnr</label>
+        <input class="form-control" @bind="_editDto.PostalCode" />
+        <label>By</label>
+        <input class="form-control" @bind="_editDto.City" />
+        <label>Firma Navn</label>
         <input class="form-control" @bind="_editDto.CompanyName" />
         <label>Email</label>
         <input class="form-control" @bind="_editDto.Email" />
         <label>Telefon</label>
         <input class="form-control" @bind="_editDto.PhoneNumber" />
+        <label>Noter</label>
+        <input class="form-control" @bind="_editDto.Notes" />
         <button class="btn btn-success mt-2" @onclick="UpdateCustomer">Gem ændringer</button>
         <button class="btn btn-link mt-2" @onclick="() => _editDto = null">Annuller</button>
     </div>
