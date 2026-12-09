@@ -1,0 +1,190 @@
+@page "/kunder"
+@rendermode InteractiveServer
+@using Facade.Commands.Customer
+@using Facade.Queries.Customer
+@using Facade.DTO.Customer
+@inject ICreateCustomerUseCase CreateCustomerUseCase
+@inject IUpdateCustomerUseCase UpdateCustomerUseCase
+@inject IGetAllCustomersQuery GetAllCustomersQuery
+
+<h3>Customer</h3>
+
+<div class="card mb-4">
+
+    <div class="card-body">
+
+        @if (!string.IsNullOrEmpty(_errorMessage))
+        {
+            <div class="alert alert-danger">@_errorMessage</div>
+        }
+
+        <h4>Opret Kunde</h4>
+        <EditForm Model="_createDto" OnValidSubmit="CreateCustomer">
+            <DataAnnotationsValidator />
+            <label>Cvr Number</label>
+            <InputText class="form-control" @bind-Value="_createDto.CvrNumber" />
+            <label>FoundingDate</label>
+            <InputDate class="form-control" @bind-Value="_createDto.FoundingDate" />
+            <label>ContactPerson</label>
+            <InputText class="form-control" @bind-Value="_createDto.ContactPerson" />
+            <label>Street</label>
+            <InputText class="form-control" @bind-Value="_createDto.Street" />
+            <label>House Number</label>
+            <InputText class="form-control" @bind-Value="_createDto.HouseNumber" />
+            <label>Postal Code</label>
+            <InputText class="form-control" @bind-Value="_createDto.PostalCode" />
+            <label>City</label>
+            <InputText class="form-control" @bind-Value="_createDto.City" />
+            <label>Company Name</label>
+            <InputText class="form-control" @bind-Value="_createDto.CompanyName" />
+            <label>Email</label>
+            <InputText class="form-control" @bind-Value="_createDto.Email" />
+            <label>PhoneNumber</label>
+            <InputText class="form-control" @bind-Value="_createDto.PhoneNumber" />
+            <label>Notes</label>
+            <InputText class="form-control" @bind-Value="_createDto.Notes" />
+            <button type="submit" class="btn btn-primary mt-2">Opret kunde</button>
+        </EditForm>
+    </div>
+</div>
+
+
+<hr />
+
+<h4>Find kunder</h4>
+<input class="form-control mb-2" placeholder="Søg på id, nummer eller navn"
+       @bind="_search" @bind:event="oninput" />
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nr.</th>
+            <th>Navn</th>
+            <th>Email</th>
+            <th>Telefon</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (ReadCustomerDto customer in FilteredCustomers)
+        {
+            <tr>
+                <td>@customer.CustomerNumber</td>
+                <td>@customer.CompanyName</td>
+                <td>@customer.Email</td>
+                <td>@customer.PhoneNumber</td>
+                <td><button class="btn btn-sm btn-secondary" @onclick="() => SelectCustomer(customer)">Rediger</button></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (_editDto is not null)
+{
+    <h4>Rediger kunde</h4>
+    <div class="mb-3">
+        <label>Navn</label>
+        <input class="form-control" @bind="_editDto.CompanyName" />
+        <label>Email</label>
+        <input class="form-control" @bind="_editDto.Email" />
+        <label>Telefon</label>
+        <input class="form-control" @bind="_editDto.PhoneNumber" />
+        <button class="btn btn-success mt-2" @onclick="UpdateCustomer">Gem ændringer</button>
+        <button class="btn btn-link mt-2" @onclick="() => _editDto = null">Annuller</button>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(_successMessage))
+{
+    <div class="alert alert-success">@_successMessage</div>
+}
+
+@code
+{
+    private List<ReadCustomerDto> _customers = new List<ReadCustomerDto>();
+    private CreateCustomerDto _createDto = new CreateCustomerDto() { FoundingDate = DateOnly.FromDateTime(DateTime.Today) };
+    private UpdateCustomerDto? _editDto;
+    private string _search = string.Empty;
+    private string? _errorMessage;
+    private string? _successMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCustomers();
+    }
+
+    private async Task LoadCustomers()
+    {
+        _customers = await GetAllCustomersQuery.Execute();
+    }
+
+    /* Søger i listen på customerid, customernummer eller navn */
+    private IEnumerable<ReadCustomerDto> FilteredCustomers =>
+        string.IsNullOrWhiteSpace(_search)
+            ? _customers
+            : _customers.Where(c =>
+                c.CustomerId.ToString().Contains(_search, StringComparison.OrdinalIgnoreCase) ||
+                c.CompanyName.Contains(_search, StringComparison.OrdinalIgnoreCase));
+
+
+    private async Task CreateCustomer()
+    {
+        try
+        {
+            _errorMessage = null;
+            _successMessage = null;
+            await CreateCustomerUseCase.Execute(_createDto);
+            _createDto = new CreateCustomerDto();
+
+            await LoadCustomers();
+            _successMessage = "Kunde oprettet!";
+        }
+        catch (ArgumentException ex)
+        {
+            _errorMessage = ex.Message;
+        }
+    }
+
+    private void SelectCustomer(ReadCustomerDto customer)
+    {
+        _editDto = new UpdateCustomerDto
+        {
+            CvrNumber = customer.CvrNumber,
+            FoundingDate = customer.FoundingDate,
+            ContactPerson = customer.ContactPerson,
+            Street = customer.Street,
+            HouseNumber = customer.HouseNumber,
+            PostalCode = customer.PostalCode,
+            City = customer.City,
+            CustomerId = customer.CustomerId,
+            CompanyName = customer.CompanyName,
+            Email = customer.Email,
+            PhoneNumber = customer.PhoneNumber,
+            Notes = customer.Notes
+        };
+    }
+
+    private async Task UpdateCustomer()
+    {
+        if (_editDto is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _errorMessage = null;
+            _successMessage = null;
+            await UpdateCustomerUseCase.Execute(_editDto);
+            _editDto = null;
+            await LoadCustomers();
+            _successMessage = "Kunde opdateret!";
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+        {
+            _errorMessage = ex.Message;
+        }
+    }
+ }
+
+
