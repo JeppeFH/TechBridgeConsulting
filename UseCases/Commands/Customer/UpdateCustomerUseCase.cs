@@ -18,7 +18,7 @@ public class UpdateCustomerUseCase : IUpdateCustomerUseCase
 
     public async Task Execute(UpdateCustomerDto dto)
     {
-        ArgumentNullException.ThrowIfNull(dto); 
+        ArgumentNullException.ThrowIfNull(dto);
 
         /* Henter kunden */
         CustomerEntity? customer = await _customerRepository.GetById(dto.CustomerId);
@@ -26,6 +26,14 @@ public class UpdateCustomerUseCase : IUpdateCustomerUseCase
         if (customer is null)
         {
             throw new InvalidOperationException("Kunden findes ikke.");
+        }
+
+        /* CVR skal være unikt, uden dette kan kunden stadig rediger CVR */
+        List<CustomerEntity> customers = await _customerRepository.GetAll();
+
+        if (customers.Any(c => c.CvrNumber == dto.CvrNumber.Trim() && c.CustomerId != dto.CustomerId))
+        {
+            throw new InvalidOperationException("Der findes allerede en kunde med dette CVR-nummer.");
         }
 
         /* Rediger igennem domænet */
