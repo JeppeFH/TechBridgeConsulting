@@ -42,14 +42,23 @@ public class ServiceEntityTests
 
 
     [Theory]
-    [InlineData(0, 7)]
-    [InlineData(1111, 0)]
-    [InlineData(-1, 7)]
-    [InlineData(1111, -1)]
-    public void When_CreateService_With_ZeroOrNegativeRateOrDuration_ShouldThrow_ArgumentOutOfRangeException(int hourlyRate, int duration) // InlineData kan ikke indeholde decimal, derfor bruges int som parameter 
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void When_CreateService_With_ZeroOrNegativeRateOrDuration_ShouldThrow_ArgumentOutOfRangeException(int hourlyRate) // InlineData kan ikke indeholde decimal, derfor bruges int som parameter 
     {
         // ACT OG ASSERT
-        Assert.Throws<ArgumentOutOfRangeException>(() => new ServiceEntity("Rådgivning", hourlyRate, duration));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ServiceEntity("Rådgivning", hourlyRate, 7.5m));
+    }
+
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    [InlineData(-1)]
+    public void When_CreateService_With_DurationOtherThan7_5_ShouldThrow_ArgumentOutOfRangeException(int duration)
+    {
+        // ACT OG ASSERT
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ServiceEntity("Rådgivning", 1200m, duration));
     }
 
 
@@ -62,13 +71,13 @@ public class ServiceEntityTests
         Guid originalId = service.ServiceId;
 
         // ACT
-        service.EditService("Systemarkitektur", 1500m, 5m);
+        service.EditService("Systemarkitektur", 1500m, 7.5m);
 
         // ASSERT
         Assert.Equal(originalId, service.ServiceId);
         Assert.Equal("Systemarkitektur", service.ServiceName);
         Assert.Equal(1500m, service.StandardHourlyRate);
-        Assert.Equal(5m, service.StandardDuration);
+        Assert.Equal(7.5m, service.StandardDuration);
     }
 
 
