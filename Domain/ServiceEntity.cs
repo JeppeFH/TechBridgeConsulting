@@ -33,9 +33,9 @@ public class ServiceEntity
             throw new ArgumentOutOfRangeException(nameof(standardHourlyRate), "Standardtimeprisen skal være større end 0.");
         }
 
-        if (standardDuration <= 0)
+        if (standardDuration != 7.5m)
         {
-            throw new ArgumentOutOfRangeException(nameof(standardDuration), "Standardvarigheden skal være større end 0.");
+            throw new ArgumentOutOfRangeException(nameof(standardDuration), "Standardvarigheden skal være 7,5 timer");
         }
 
         ServiceName = serviceName.Trim();
