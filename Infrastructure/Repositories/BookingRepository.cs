@@ -125,7 +125,7 @@ public class BookingRepository : IBookingRepository
 
         return await context.Bookings
             .Where(e => e.Date == date)
-            .Where(e => e.BookingStatus != BookingStatusEnum.Cancelled)
+            .Where(e => e.BookingStatus != BookingStatusEnum.Cancelled && e.BookingStatus != BookingStatusEnum.Absent)
             .Where(e => excludedBookingId == null || e.BookingId != excludedBookingId)
             .AnyAsync(e => e.BookingLines.Any(line => line.EmployeeId == employeeId));
     }
