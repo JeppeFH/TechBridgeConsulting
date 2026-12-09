@@ -1,4 +1,4 @@
-@page "/kunder"
+@page "/kundekartotek"
 @rendermode InteractiveServer
 @using Facade.Commands.Customer
 @using Facade.Queries.Customer
@@ -6,8 +6,6 @@
 @inject ICreateCustomerUseCase CreateCustomerUseCase
 @inject IUpdateCustomerUseCase UpdateCustomerUseCase
 @inject IGetAllCustomersQuery GetAllCustomersQuery
-
-<h3>Kunde Kartotek</h3>
 
 <div class="card mb-4">
 
@@ -21,7 +19,7 @@
         <h4>Opret Kunde</h4>
         <EditForm Model="_createDto" OnValidSubmit="CreateCustomer">
             <DataAnnotationsValidator />
-            <label>Cvr Nummer</label>
+            <label>CVR Nummer</label>
             <InputText class="form-control" @bind-Value="_createDto.CvrNumber" />
             <label>Stiftelsesdato</label>
             <InputDate class="form-control" @bind-Value="_createDto.FoundingDate" />
@@ -29,17 +27,17 @@
             <InputText class="form-control" @bind-Value="_createDto.ContactPerson" />
             <label>Gadenavn</label>
             <InputText class="form-control" @bind-Value="_createDto.Street" />
-            <label>Hus Nr.</label>
+            <label>Husnummer</label>
             <InputText class="form-control" @bind-Value="_createDto.HouseNumber" />
-            <label>Postnr</label>
+            <label>Postnummer</label>
             <InputText class="form-control" @bind-Value="_createDto.PostalCode" />
             <label>By</label>
             <InputText class="form-control" @bind-Value="_createDto.City" />
-            <label>Firma Navn</label>
+            <label>Firmanavn</label>
             <InputText class="form-control" @bind-Value="_createDto.CompanyName" />
             <label>Email</label>
             <InputText class="form-control" @bind-Value="_createDto.Email" />
-            <label>Telefon Nummer</label>
+            <label>Telefon</label>
             <InputText class="form-control" @bind-Value="_createDto.PhoneNumber" />
             <label>Noter</label>
             <InputText class="form-control" @bind-Value="_createDto.Notes" />
@@ -61,14 +59,15 @@
             <th>CVR</th>
             <th>Stiftelsesdato</th>
             <th>Kontaktperson</th>
-            <th>Adresse - Vej navn</th>
-            <th>Hus Nr.</th>
-            <th>Postnr</th>
+            <th>Gadenavn</th>
+            <th>Husnnummer</th>
+            <th>Postnummer</th>
             <th>By</th>
-            <th>Firma Navn</th>
+            <th>Firmanavn</th>
             <th>Email</th>
             <th>Telefon</th>
-            <th>Noter</th>
+			<th>Noter</th>
+			<th></th>
         </tr>
     </thead>
     <tbody>
@@ -96,30 +95,30 @@
 {
     <h4>Rediger kunde</h4>
     <div class="mb-3">
-        <label>Cvr Nummer</label>
+        <label>CVR</label>
         <input class="form-control" @bind="_editDto.CvrNumber" />
         <label>Stiftelsesdato</label>
-        <input class="form-control" @bind="_editDto.FoundingDate" />
+        <input type="date" class="form-control" @bind="_editDto.FoundingDate" />
         <label>Kontaktperson</label>
         <input class="form-control" @bind="_editDto.ContactPerson" />
         <label>Gadenavn</label>
         <input class="form-control" @bind="_editDto.Street" />
-        <label>Hus Nr.</label>
+        <label>Husnummer</label>
         <input class="form-control" @bind="_editDto.HouseNumber" />
-        <label>Postnr</label>
+        <label>Postnummer</label>
         <input class="form-control" @bind="_editDto.PostalCode" />
         <label>By</label>
         <input class="form-control" @bind="_editDto.City" />
-        <label>Firma Navn</label>
+        <label>Firmanavn</label>
         <input class="form-control" @bind="_editDto.CompanyName" />
         <label>Email</label>
         <input class="form-control" @bind="_editDto.Email" />
-        <label>Telefon Nummer</label>
+        <label>Telefon</label>
         <input class="form-control" @bind="_editDto.PhoneNumber" />
         <label>Noter</label>
         <input class="form-control" @bind="_editDto.Notes" />
         <button class="btn btn-success mt-2" @onclick="UpdateCustomer">Gem ændringer</button>
-        <button class="btn btn-link mt-2" @onclick="() => _editDto = null">Annuller</button>
+        <button class="btn btn-link mt-2" @onclick="() => _editDto = null">Annullér</button>
     </div>
 }
 
@@ -163,12 +162,12 @@
             _errorMessage = null;
             _successMessage = null;
             await CreateCustomerUseCase.Execute(_createDto);
-            _createDto = new CreateCustomerDto();
+			_createDto = new CreateCustomerDto() { FoundingDate = DateOnly.FromDateTime(DateTime.Today) };
 
             await LoadCustomers();
             _successMessage = "Kunde oprettet!";
         }
-        catch (ArgumentException ex)
+		catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
         {
             _errorMessage = ex.Message;
         }
