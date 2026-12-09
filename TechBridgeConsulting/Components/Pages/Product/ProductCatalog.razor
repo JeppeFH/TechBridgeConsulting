@@ -1,0 +1,136 @@
+@page "/produktkatalog"
+@rendermode InteractiveServer
+@using Facade.Queries.Product
+@using Facade.DTO.Product
+@using Facade.Commands.Product
+@inject ICreateProductUseCase createProductUseCase
+@inject IUpdateProductUseCase updateProductUseCase
+@inject IGetAllProductsQuery getAllProductsQuery
+
+<h3>Produktkatalog</h3>
+
+@if (!String.IsNullOrEmpty(_errorMessage))
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+
+<h4>Opret product</h4>
+<div class="mb-3">
+    <label>Produktnavm</label>
+    <input class="form-control" @bind="_createDto.Name"/>
+    <label>Pris</label>
+    <input type="number" step="0.01" class="form-control" @bind="_createDto.Price"/>
+    <button class="btn btn-primary mt-2" @onclick="CreateProduct">Opret Produkt</button>
+</div>
+
+<hr/>
+
+<h4>Find Produkt</h4>
+<input class="form-control mb-2" placeholder="Søg efter produkt" @bind="_search" @bind:event="oninput"/>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Produktnummer</th>
+            <th>Navm</th>
+            <th>Pris</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (ProductDto product in FilteredProducts)
+        {
+            <tr>
+                <td>@product.ProductNumber</td>
+                <td>@product.Name</td>
+                <td>@product.Price.ToString("N2") kr.</td>
+                <td><button class="btn btn-sm btn-secondary" @onclick="() => SelectProduct(product)">Rediger</button></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (_editDto is not null)
+{
+    <h4>Rediger produkt</h4>
+    <div class="mb-3">
+        <label>Produktnavn</label>
+        <input class="form-control" @bind="_editDto.Name"/>
+        <label>Pris</label>
+        <input type="number" step="0.01" class="form-control" @bind="_editDto.Price"/>
+        <button class="btn btn-success mt-2" @onclick="UpdateProduct">Gem Ændringer</button>
+        <button class="btn btn-link mt-2" @onclick="() => _editDto = null">Annuller</button>
+    </div>
+}
+
+@code
+{
+    private List<ProductDto> _products = new List<ProductDto>();
+    private CreateProductDto _createDto = new CreateProductDto();
+    private UpdateProductDto? _editDto;
+    private string _search = string.Empty;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProducts();
+    }
+
+    private async Task LoadProducts()
+    {
+        _products = await getAllProductsQuery.Execute();
+    }
+
+    private IEnumerable<ProductDto> FilteredProducts => string.IsNullOrWhiteSpace(_search) ? _products : _products.Where(p =>
+        p.ProductNumber.ToString().Contains(_search) || p.Name.Contains(_search, StringComparison.OrdinalIgnoreCase));
+
+    private async Task CreateProduct()
+    {
+        try
+        {
+            _errorMessage = null;
+            await createProductUseCase.Execute(_createDto);
+            _createDto = new CreateProductDto();
+            await LoadProducts();
+
+        }
+        catch (ArgumentException ex)
+        {
+            _errorMessage = ex.Message;
+        }
+    }
+
+    private void SelectProduct(ProductDto product)
+    {
+        _editDto = new UpdateProductDto
+            {
+                ProductId = product.ProductId,
+                Name = product.Name,
+                Price = product.Price
+            };
+    }
+
+    private async Task UpdateProduct()
+    {
+        if (_editDto is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _errorMessage = null;
+            await updateProductUseCase.Execute(_editDto);
+            _editDto = null;
+            await LoadProducts();
+
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+        {
+            _errorMessage = ex.Message;
+        }
+    }
+
+    
+
+}

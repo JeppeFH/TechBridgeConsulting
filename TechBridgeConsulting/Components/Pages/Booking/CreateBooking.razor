@@ -1,0 +1,194 @@
+@page "/opret-booking"
+@rendermode InteractiveServer
+@using Facade.DTO.Booking
+@using Facade.Commands.Booking
+@using Facade.DTO.Customer
+@using Facade.Queries.Customer
+@using Facade.DTO.Service
+@using Facade.Queries.Service
+@using Facade.DTO.Employee
+@using Facade.Queries.Employee
+@using Facade.DTO.Product
+@using Facade.Queries.Product
+@inject ICreateBookingUseCase createBookingUseCase
+@inject IGetAllCustomersQuery getAllCustomersQuery
+@inject IGetAllServicesQuery getAllServicesQuery
+@inject IGetAllEmployeesQuery getAllEmployeesQuery
+@inject IGetAllProductsQuery getAllProductsQuery
+@inject NavigationManager navigationManager
+
+
+<h3>Opret Booking</h3>
+
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+
+<h3>Oplysninger</h3>
+
+<div class="mb-3">
+    <label>Kunde</label>
+    <select class="form-select" @bind="_createDto.CustomerId">
+        <option value="@Guid.Empty">Vælg kunde</option>
+        @foreach (ReadCustomerDto customer in _customers)
+        {
+            <option value="@customer.CustomerId">@customer.CompanyName</option>
+        }
+    </select>
+
+    <label>BookingDato</label>
+    <input type="date" class="form-control" @bind="_createDto.Date"/>
+
+    <div class="form-check mt-2">
+        <input type="checkbox" class="form-check-input" @bind="_createDto.OnSite"/>
+        <label class="form-check-label">On-site</label>
+    </div>
+</div>
+
+<hr/>
+
+<h3>Bookinglinjer</h3>
+
+@foreach (CreateBookingLineDto line in _createDto.BookingLines)
+{
+    <div class="border rounded p-3 mb-3" @key="line">
+        <label>ydelse</label>
+        <select class="form-select" @bind="line.ServiceId" @bind:after="() => ResetEmployee(line)">
+            <option value="@Guid.Empty">Vælg ydelse</option>
+
+            @foreach (ReadServiceDto service in _services)
+            {
+                <option value="@service.ServiceId">@service.ServiceName</option>
+            }
+        </select>
+
+        <label>Medarbejder</label>
+        <select class="form-select" @bind="line.EmployeeId">
+            <option value="@Guid.Empty">Vælg medarbejder</option>
+            @foreach (ReadEmployeeDto employee in GetQualifiedEmployees(line.ServiceId))
+            {
+                <option value="@employee.EmployeeId">@employee.FullName</option>
+            }
+        </select>
+
+        <button class="btn btn-danger btn-sm mt-2" @onclick="() => RemoveBookingLine(line)">Slet linje</button>
+
+    </div>
+}
+
+<button class="btn btn-secondary mb-3" @onclick="AddBookingLine">Tilføj linje</button>
+
+<hr/>
+
+<h3>Produktlinjer</h3>
+
+@foreach (CreateProductLineDto line in _createDto.ProductLines)
+{
+    <div class="border rounded p-3 mb-3" @key="line">
+        <label>Product</label>
+        <select class="form-select" @bind="line.ProductId">
+            <option value="@Guid.Empty">Vælg Produkt</option>
+
+            @foreach (ProductDto product in _products)
+            {
+                <option value="@product.ProductId">@product.Name - @product.Price.ToString("N2") kr.</option>
+            }
+        </select>
+
+        <label>Antal</label>
+        <input type="number" min="1" step="1" class="form-control" @bind="line.Quantity"/>
+        <button class="btn btn-danger btn-sm mt-2" @onclick="() => RemoveProductLine(line)">Slet linje</button>
+
+    </div>
+}
+
+<button class="btn btn-secondary mb-3" @onclick="AddProductLine">Tilføj linje</button>
+
+<hr/>
+
+<button class="btn btn-primary" @onclick="SaveBooking">Opret booking</button>
+
+<a class="btn btn-secondary" href="bookinger">Annuller</a>
+
+
+
+@code {
+    private CreateBookingDto _createDto = new CreateBookingDto
+        {
+            Date = DateOnly.FromDateTime(DateTime.Today)
+        };
+    private List<ReadCustomerDto> _customers = new List<ReadCustomerDto>();
+    private List<ReadEmployeeDto> _employees = new List<ReadEmployeeDto>();
+    private List<ReadServiceDto> _services = new List<ReadServiceDto>();
+    private List<ProductDto> _products = new List<ProductDto>();
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _customers = await getAllCustomersQuery.Execute();
+        _services = await getAllServicesQuery.ExecuteAsync();
+        _employees = await getAllEmployeesQuery.Execute();
+        _products = await getAllProductsQuery.Execute();
+
+        AddBookingLine();
+    }
+
+    private void AddBookingLine()
+    {
+        _createDto.BookingLines.Add(new CreateBookingLineDto());
+    }
+
+    private void RemoveBookingLine(CreateBookingLineDto line)
+    {
+        _createDto.BookingLines.Remove(line);
+    }
+
+    private List<ReadEmployeeDto> GetQualifiedEmployees(Guid serviceId)
+    {
+        List<ReadEmployeeDto> qualifiedEmployees = new List<ReadEmployeeDto>();
+
+        foreach (ReadEmployeeDto employee in _employees)
+        {
+            if (employee.ServiceIds.Contains(serviceId))
+            {
+                qualifiedEmployees.Add(employee);
+            }
+        }
+
+        return qualifiedEmployees;
+    }
+
+    private void ResetEmployee(CreateBookingLineDto line)
+    {
+        line.EmployeeId = Guid.Empty;
+    }
+
+    private void AddProductLine()
+    {
+        CreateProductLineDto line = new CreateProductLineDto
+            {
+                Quantity = 1
+            };
+        _createDto.ProductLines.Add(line);
+    }
+
+    private void RemoveProductLine(CreateProductLineDto line)
+    {
+        _createDto.ProductLines.Remove(line);
+    }
+
+    private async Task SaveBooking()
+    {
+        try
+        {
+            _errorMessage = null;
+            await createBookingUseCase.Execute(_createDto);
+            navigationManager.NavigateTo("/bookinger");
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+        {
+            _errorMessage = ex.Message;
+        }
+    }
+}
