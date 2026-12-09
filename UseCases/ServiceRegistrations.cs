@@ -21,7 +21,9 @@ using UseCases.Commands.Product;
 using UseCases.Queries.Product;
 
 using Facade.Commands.Campaign;
+using Facade.Queries.Campaign;
 using UseCases.Commands.Campaign;
+using UseCases.Queries.Campaign;
 
 using Facade.Commands.Booking;
 using Facade.Queries.Booking;
@@ -64,6 +66,8 @@ public static class ServiceRegistrations
         /* Kampagner */
         services.AddScoped<ICreateCampaignUseCase, CreateCampaignUseCase>();
         services.AddScoped<IUpdateCampaignUseCase, UpdateCampaignUseCase>();
+        services.AddScoped<IGetAllCampaignsQuery, GetAllCampaignsQuery>();
+        services.AddScoped<IGetCampaignByIdQuery, GetCampaignById>();
         
         /* Booking */
         services.AddScoped<ICreateBookingUseCase, CreateBookingUseCase>();
