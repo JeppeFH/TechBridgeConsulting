@@ -58,21 +58,34 @@
 <table class="table">
     <thead>
         <tr>
-            <th>Nr.</th>
-            <th>Navn</th>
+            <th>CVR</th>
+            <th>Stiftelsesdato</th>
+            <th>Kontaktperson</th>
+            <th>Adresse - Vej navn</th>
+            <th>Hus Nr.</th>
+            <th>Postnr</th>
+            <th>By</th>
+            <th>Firma Navn</th>
             <th>Email</th>
             <th>Telefon</th>
-            <th></th>
+            <th>Noter</th>
         </tr>
     </thead>
     <tbody>
         @foreach (ReadCustomerDto customer in FilteredCustomers)
         {
             <tr>
-                <td>@customer.CustomerNumber</td>
+                <td>@customer.CvrNumber</td>
+                <td>@customer.FoundingDate</td>
+                <td>@customer.ContactPerson</td>
+                <td>@customer.Street</td>
+                <td>@customer.HouseNumber</td>
+                <td>@customer.PostalCode</td>
+                <td>@customer.City</td>
                 <td>@customer.CompanyName</td>
                 <td>@customer.Email</td>
                 <td>@customer.PhoneNumber</td>
+                <td>@customer.Notes</td>
                 <td><button class="btn btn-sm btn-secondary" @onclick="() => SelectCustomer(customer)">Rediger</button></td>
             </tr>
         }
