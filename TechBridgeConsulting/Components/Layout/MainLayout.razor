@@ -60,7 +60,23 @@
 			return path switch
 			{
 				"" => new List<Crumb> { new Crumb("Hjem", "/") },
+
+				"bookinger" => new List<Crumb> { new Crumb("Bookinger", "/bookinger") },
+				"opret-booking" => new List<Crumb>
+				{
+					new Crumb("Bookinger", "/bookinger"),
+					new Crumb("Opret booking", "/opret-booking")
+				},
+				
+				_ when path.StartsWith("rediger-booking/") => new List<Crumb>
+				{
+					new Crumb("Bookinger", "/bookinger"),
+					new Crumb("Rediger booking", "/" + path)
+				},
+
 				"ydelser" => new List<Crumb> { new Crumb("Ydelser", "/ydelser") },
+				"produktkatalog" => new List<Crumb> { new Crumb("Produktkatalog", "/produktkatalog") },
+				"kundekartotek" => new List<Crumb> { new Crumb("Kundekartotek", "/kundekartotek") },
 
 				"medarbejderkartotek" => new List<Crumb> { new Crumb("Medarbejderkartotek", "/medarbejderkartotek") },
 				"opret-ny-medarbejder" => new List<Crumb>
@@ -76,7 +92,6 @@
 					new Crumb("Opret ny kampagne", "/opret-ny-kampagne")
 				},
 
-				"indstillinger" => new List<Crumb> { new Crumb("Indstillinger", "/indstillinger") },
 				_ => new List<Crumb>()
 			};
 		}
