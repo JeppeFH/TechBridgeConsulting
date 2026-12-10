@@ -1,20 +1,36 @@
-# TechBridgeConsulting
+# TechBridge Consulting – Bookingsystem
 
-TechBridge Bookingsystem
+Bookingsystem til konsulenthuset TechBridge Consulting. Systemet samler kunder, medarbejdere, ydelser, produkter, kampagner og bookinger ét sted og erstatter virksomhedens regneark og whiteboard.
 
-Bookingsystem til konsulenthuset TechBridge Consulting. 
-Systemet holder styr på kunder, medarbejdere, ydelser, bookinger, priser, rabatter og fakturering og afløser virksomhedens regneark og whiteboard.
+## Funktionalitet
 
-Projektet er udviklet som eksamensprojekt på 2. semester af datamatikeruddannelsen, UCL Erhvervsakademi og Professionshøjskole, i perioden 6. november til 11. december 2026.
+- **Kundekartotek** med CVR-validering, noter, søgning og visning af stamkundeniveau
+- **Medarbejderkartotek** med erfaringsniveau, kompetencer og freelancer-markering
+- **Ydelses- og produktkatalog** med standardtimepris og pris
+- **Booking** med kompetencetjek og sikring mod dobbeltbooking af medarbejdere
+- **Automatisk prisberegning** ud fra erfaringsfaktor, freelancesats og rejsegebyr ved on-site
+- **Kampagnestyring** med sæsonkampagner for udvalgte ydelser i en periode
+- **Automatisk valg af den bedste rabat** mellem stamkunderabat og kampagnerabat, beregnet parallelt og trådsikkert
 
-Funktionalitet:
-Kundekartotek med søgning, noter og bookinghistorik
-Medarbejdere med erfaringsniveau, kompetencer og freelancer-markering
-Booking af ydelser med sikring mod dobbeltbooking og kompetencetjek
-Automatisk prisberegning ud fra erfaringsfaktor, freelancesats og rejsegebyr
-Automatisk valg af den bedste rabat (stamkunderabat og kampagner), beregnet parallelt og trådsikkert
+## Teknologi
 
-Den fulde liste over features og user stories findes i backloggen.
+- C# / .NET 10
+- Blazor Server
+- Entity Framework Core 10
+- SQL Server (LocalDB)
+- xUnit
 
-Arkitektur:
-Løsningen følger Domain-Centric Architecture. Forretningslogikken ligger i centrum, og alle afhængigheder peger ind mod Domain.
+## Arkitektur
+
+Løsningen følger Domain-Centric Architecture. Forretningslogikken ligger i centrum, og afhængighederne peger ind mod Domain.
+
+| Projekt | Ansvar |
+|---|---|
+| `Domain` | Entiteter, value objects og forretningsregler, herunder pris- og rabatberegning |
+| `UseCases` | Én klasse pr. use case og query samt mappers fra entiteter til DTO'er |
+| `Facade` | Interfaces og DTO'er, som brugergrænsefladen kommunikerer gennem |
+| `Infrastructure` | EF Core, `AppDbContext`, repositories, konfigurationer og migrationer |
+| `TechBridgeConsulting` | Blazor Server-brugergrænsefladen |
+| `UnitTests` | Unit tests af forretningsregler og use cases |
+
+Centrale arkitekturbeslutninger er dokumenteret som Architecture Decision Records i [`Docs/Decisions`](Docs/Decisions).
