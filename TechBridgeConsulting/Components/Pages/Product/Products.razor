@@ -1,4 +1,4 @@
-@page "/produktkatalog"
+@page "/produkter"
 @rendermode InteractiveServer
 @using Facade.Queries.Product
 @using Facade.DTO.Product
@@ -14,9 +14,9 @@
     <div class="alert alert-danger">@_errorMessage</div>
 }
 
-<h4>Opret product</h4>
+<h4>Opret produkt</h4>
 <div class="mb-3">
-    <label>Produktnavm</label>
+    <label>Produktnavn</label>
     <input class="form-control" @bind="_createDto.Name"/>
     <label>Pris</label>
     <input type="number" step="0.01" class="form-control" @bind="_createDto.Price"/>
@@ -32,7 +32,7 @@
     <thead>
         <tr>
             <th>Produktnummer</th>
-            <th>Navm</th>
+            <th>Navn</th>
             <th>Pris</th>
             <th></th>
         </tr>
