@@ -116,6 +116,9 @@ public class BookingRepository : IBookingRepository
 
         }
 
+        existing.ApplyDiscountToBooking(booking.DiscountDescription ?? string.Empty,
+                                        booking.DiscountAmount);
+
         await context.SaveChangesAsync();
     }
 

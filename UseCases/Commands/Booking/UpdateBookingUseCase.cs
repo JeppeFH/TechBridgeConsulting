@@ -4,6 +4,8 @@ using Facade.DTO.Booking;
 using Facade.DTO.Product;
 using Infrastructure.Interfaces;
 using Domain.Enums;
+using Facade.DTO.Discount;
+using Facade.Queries.Discount;
 
 namespace UseCases.Commands.Booking;
 
@@ -13,18 +15,21 @@ public class UpdateBookingUseCase : IUpdateBookingUseCase
     private readonly IProductRepository _productRepository;
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IServiceRepository _serviceRepository;
+    private readonly IGetBestDiscountQuery _getBestDiscountQuery;
 
     public UpdateBookingUseCase(
         IBookingRepository bookingRepository,
         IProductRepository productRepository,
         IEmployeeRepository employeeRepository,
-        IServiceRepository serviceRepository
+        IServiceRepository serviceRepository,
+        IGetBestDiscountQuery getBestDiscountQuery
         )
     {
         _bookingRepository = bookingRepository;
         _productRepository = productRepository;
         _employeeRepository = employeeRepository;
         _serviceRepository = serviceRepository;
+        _getBestDiscountQuery = getBestDiscountQuery;
     }
 
     public async Task Execute(UpdateBookingDto dto)
@@ -42,6 +47,8 @@ public class UpdateBookingUseCase : IUpdateBookingUseCase
         {
             throw new InvalidOperationException("Denne booking findes ikke");
         }
+
+        bool recalculateDiscount = booking.Date != dto.Date;
 
         List<Guid> employeeIds = new();
 
@@ -87,6 +94,7 @@ public class UpdateBookingUseCase : IUpdateBookingUseCase
             if (isRemoved || isChanged)
             {
                 booking.RemoveBookingLine(line);
+                recalculateDiscount = true;
             }
         }
 
@@ -103,6 +111,7 @@ public class UpdateBookingUseCase : IUpdateBookingUseCase
 
             decimal hourlyRate = await CalculateHourlyRate(line.ServiceId, line.EmployeeId);
             booking.AddBookingLine(line.ServiceId, line.EmployeeId, hourlyRate);
+            recalculateDiscount = true;
         }
 
         
@@ -143,6 +152,31 @@ public class UpdateBookingUseCase : IUpdateBookingUseCase
                 }
 
                 existingLine.ChangeQuantity(line.Quantity);
+            }
+        }
+
+        if (recalculateDiscount)
+        {
+            BestDiscountRequestDto discountRequest = new BestDiscountRequestDto
+            {
+                CustomerId = booking.CustomerId,
+                BookingDate = booking.Date,
+                Lines = booking.BookingLines.Select(e => new DiscountLineDto
+                {
+                    ServiceId = e.ServiceId,
+                    LineAmount = e.LineAmount
+                }).ToList()
+            };
+
+            DiscountResultDto? discount = await _getBestDiscountQuery.Execute(discountRequest);
+
+            if (discount is not null)
+            {
+                booking.ApplyDiscountToBooking(discount.Description, discount.DiscountAmount);
+            }
+            else
+            {
+                booking.ApplyDiscountToBooking(string.Empty, 0m);
             }
         }
 
