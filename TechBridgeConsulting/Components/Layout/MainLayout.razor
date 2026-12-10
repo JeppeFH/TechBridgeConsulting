@@ -59,9 +59,7 @@
 
 			return path switch
 			{
-				"" => new List<Crumb> { new Crumb("Hjem", "/") },
-
-				"bookinger" => new List<Crumb> { new Crumb("Bookinger", "/bookinger") },
+				"" => new List<Crumb> { new Crumb("Bookinger", "/bookinger") },
 				"opret-booking" => new List<Crumb>
 				{
 					new Crumb("Bookinger", "/bookinger"),

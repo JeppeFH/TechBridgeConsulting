@@ -50,10 +50,7 @@
 
 			<label class="field-label mt-3">Kampagnetype <span class="required">*</span></label>
 			<select class="form-select" @bind="_createDto.Type">
-				@foreach (CampaignType type in Enum.GetValues<CampaignType>())
-				{
-					<option value="@type">@CampaignTypeText(type)</option>
-				}
+				<option value="@CampaignType.Seasonal">@CampaignTypeText(CampaignType.Seasonal)</option>
 			</select>
 
 			<label class="field-label mt-3">Rabatsats i % <span class="required">*</span></label>

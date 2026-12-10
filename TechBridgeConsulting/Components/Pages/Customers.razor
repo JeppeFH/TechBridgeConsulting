@@ -7,6 +7,12 @@
 @inject IUpdateCustomerUseCase UpdateCustomerUseCase
 @inject IGetAllCustomersQuery GetAllCustomersQuery
 
+@using Facade.Queries.Booking
+@using Facade.DTO.Booking
+@using Domain.Enums
+@using Domain.Discounts.Loyalty
+@inject IGetAllBookingsQuery GetAllBookingsQuery
+
 <div class="card mb-4">
 
     <div class="card-body">
@@ -66,6 +72,8 @@
             <th>Firmanavn</th>
             <th>Email</th>
             <th>Telefon</th>
+			<th>Gennemførte bookinger</th>
+			<th>Niveau</th>
 			<th>Noter</th>
 			<th></th>
         </tr>
@@ -84,6 +92,8 @@
                 <td>@customer.CompanyName</td>
                 <td>@customer.Email</td>
                 <td>@customer.PhoneNumber</td>
+				<td>@CompletedBookings(customer.CustomerId)</td>
+				<td>@LevelText(LoyaltyPolicy.GetLevel(CompletedBookings(customer.CustomerId)))</td>
                 <td>@customer.Notes</td>
                 <td><button class="btn btn-sm btn-secondary" @onclick="() => SelectCustomer(customer)">Rediger</button></td>
             </tr>
@@ -132,6 +142,7 @@
     private List<ReadCustomerDto> _customers = new List<ReadCustomerDto>();
     private CreateCustomerDto _createDto = new CreateCustomerDto() { FoundingDate = DateOnly.FromDateTime(DateTime.Today) };
     private UpdateCustomerDto? _editDto;
+	private List<ReadBookingDto> _bookings = new List<ReadBookingDto>();
     private string _search = string.Empty;
     private string? _errorMessage;
     private string? _successMessage;
@@ -144,6 +155,7 @@
     private async Task LoadCustomers()
     {
         _customers = await GetAllCustomersQuery.Execute();
+		_bookings = await GetAllBookingsQuery.Execute();
     }
 
     /* Søger i listen på customerid, customernummer eller navn */
@@ -213,6 +225,19 @@
             _errorMessage = ex.Message;
         }
     }
+
+	/* Antal gennemførte bookinger for en kunde. */
+	private int CompletedBookings(Guid customerId) =>
+		_bookings.Count(b => b.CustomerId == customerId && b.BookingStatus == BookingStatusEnum.Completed);
+
+	/* Danske navne til stamkundeniveauerne */
+	private static string LevelText(LoyaltyLevelEnum level) => level switch
+	{
+		LoyaltyLevelEnum.Bronze => "Bronze",
+		LoyaltyLevelEnum.Silver => "Sølv",
+		LoyaltyLevelEnum.Gold => "Guld",
+		_ => "Ingen"
+	};
  }
 
 
