@@ -112,10 +112,7 @@
 					<div class="col-sm-6 mb-2">
 						<label>Kampagnetype</label>
 						<select class="form-select" @bind="_editDto.Type">
-							@foreach (CampaignType type in Enum.GetValues<CampaignType>())
-							{
-								<option value="@type">@CampaignTypeText(type)</option>
-							}
+							<option value="@CampaignType.Seasonal">@CampaignTypeText(CampaignType.Seasonal)</option>
 						</select>
 					</div>
 					<div class="col-sm-6 mb-2">
