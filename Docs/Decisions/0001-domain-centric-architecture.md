@@ -5,7 +5,7 @@ Beslutningstager(e): Plenum i gruppen
 ---
 
 # 0001 - Domain-Centric Architecture
-
+# test
 ## Kontekst og problemstilling
 Systemet indeholder mange forretningsregler. Prisberegning ud fra erfaringsfaktor og freelancesats,
 sikring mod dobbeltbooking, kompetencetjek og valg af den bedst rabat. Reglerne skal kunne testes
