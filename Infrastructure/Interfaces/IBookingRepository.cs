@@ -12,4 +12,7 @@ public interface IBookingRepository
     Task<bool> IsEmployeeBooked(Guid employeeId, DateOnly date, Guid? excludeBookingId = null);
 
     Task<int> CountCompletedBookings(Guid customerId);
+
+    /* Antal gennemførte bookinger pr. kunde, hentet i én forespørgsel */
+    Task<Dictionary<Guid, int>> CountCompletedBookingsPerCustomer();
 }

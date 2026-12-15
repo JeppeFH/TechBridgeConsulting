@@ -1,0 +1,106 @@
+@page "/opret-nyt-produkt"
+@rendermode InteractiveServer
+@using Facade.Commands.Product
+@using Facade.DTO.Product
+@inject ICreateProductUseCase CreateProductUseCase
+
+<PageTitle>Opret nyt produkt</PageTitle>
+
+<!-- Header -->
+<div class="page-header">
+	<div>
+		<h1>Opret nyt produkt</h1>
+		<p>Tilføj et produkt til kataloget, så det kan sælges sammen med en booking</p>
+	</div>
+	<a href="/produkter" class="btn btn-outline-secondary">
+		<i class="bi bi-arrow-left"></i> Tilbage til produktkataloget
+	</a>
+</div>
+
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+	<div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill"></i> @_errorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(_successMessage))
+{
+	<div class="alert alert-success">
+		<i class="bi bi-check-circle-fill"></i> @_successMessage
+		<a href="/produkter" class="alert-link ms-1">Se produktkataloget</a>
+	</div>
+}
+
+<div class="form-wrapper">
+
+	<div class="panel">
+		<div class="panel-header"><i class="bi bi-box-seam"></i> Produktoplysninger</div>
+		<div class="panel-body">
+			<div class="row g-3">
+				<div class="col-md-8">
+					<label class="field-label">Navn <span class="required">*</span></label>
+					<input class="form-control" placeholder="F.eks. sikkerhedsnøgler (USB)" @bind="_createDto.Name" />
+				</div>
+				<div class="col-md-4">
+					<label class="field-label">Pris <span class="required">*</span></label>
+					<div class="input-group">
+						<input type="number" min="0" step="0.01" class="form-control" @bind="_createDto.Price" />
+						<span class="input-group-text">kr.</span>
+					</div>
+				</div>
+			</div>
+			<small class="hint"><i class="bi bi-info-circle"></i> Prisen er ekskl. moms. Produktnummeret tildeles automatisk.</small>
+		</div>
+	</div>
+
+	<!-- Knapper -->
+	<div class="form-actions">
+		<button class="btn btn-outline-secondary" @onclick="Reset">Nulstil</button>
+		<button class="btn btn-primary" @onclick="CreateProduct" disabled="@_isSaving">
+			<i class="bi bi-plus-lg"></i> @(_isSaving ? "Opretter..." : "Opret produkt")
+		</button>
+	</div>
+</div>
+
+@code
+{
+	private CreateProductDto _createDto = new CreateProductDto();
+	private string? _errorMessage;
+	private string? _successMessage;
+	private bool _isSaving;
+
+	private async Task CreateProduct()
+	{
+		/* Forhindrer dobbeltoprettelse ved dobbeltklik */
+		if (_isSaving)
+		{
+			return;
+		}
+
+		try
+		{
+			_isSaving = true;
+			_errorMessage = null;
+			_successMessage = null;
+
+			await CreateProductUseCase.Execute(_createDto);
+
+			_successMessage = $"{_createDto.Name.Trim()} er oprettet.";
+			_createDto = new CreateProductDto();
+		}
+		catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+		{
+			_errorMessage = ex.UserMessage();
+		}
+		finally
+		{
+			_isSaving = false;
+		}
+	}
+
+	private void Reset()
+	{
+		_createDto = new CreateProductDto();
+		_errorMessage = null;
+		_successMessage = null;
+	}
+}

@@ -1,0 +1,21 @@
+/* Kun opret kampagne: ydelser står under hinanden med pris til højre */
+.check-item {
+  margin-bottom: 0.4rem;
+}
+
+  .check-item .name {
+    font-weight: 500;
+    color: #0f172a;
+  }
+
+  .check-item .price {
+    margin-left: auto;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #64748b;
+    white-space: nowrap;
+  }
+
+    .check-item .price strong {
+      color: #166534;
+    }

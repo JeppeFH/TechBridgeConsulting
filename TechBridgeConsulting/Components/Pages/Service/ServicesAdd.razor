@@ -1,0 +1,126 @@
+@page "/opret-ny-ydelse"
+@rendermode InteractiveServer
+@using Facade.Commands.Service
+@using Facade.DTO.Service
+@inject ICreateServiceUseCase CreateServiceUseCase
+
+<PageTitle>Opret ny ydelse</PageTitle>
+
+<!-- Header -->
+<div class="page-header">
+	<div>
+		<h1>Opret ny ydelse</h1>
+		<p>Tilføj en konsulentydelse, som kan tilknyttes medarbejdere og indgå i bookinger</p>
+	</div>
+	<a href="/ydelser" class="btn btn-outline-secondary">
+		<i class="bi bi-arrow-left"></i> Tilbage til ydelser
+	</a>
+</div>
+
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+	<div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill"></i> @_errorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(_successMessage))
+{
+	<div class="alert alert-success">
+		<i class="bi bi-check-circle-fill"></i> @_successMessage
+		<a href="/ydelser" class="alert-link ms-1">Se ydelser</a>
+	</div>
+}
+
+<div class="form-wrapper">
+
+	<div class="panel">
+		<div class="panel-header"><i class="bi bi-laptop"></i> Ydelsesoplysninger</div>
+		<div class="panel-body">
+			<div class="row g-3">
+				<div class="col-md-6">
+					<label class="field-label">Ydelsesnavn <span class="required">*</span></label>
+					<input class="form-control" placeholder="F.eks. Cloud-migrering" @bind="_createDto.ServiceName" />
+				</div>
+				<div class="col-md-3">
+					<label class="field-label">Standardtimepris <span class="required">*</span></label>
+					<div class="input-group">
+						<input type="number" min="0" step="0.01" class="form-control"
+							   @bind="_createDto.StandardHourlyRate" @bind:event="oninput" />
+						<span class="input-group-text">kr.</span>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<label class="field-label">Varighed</label>
+					<div class="input-group">
+						<input class="form-control" value="7,5" readonly />
+						<span class="input-group-text">timer</span>
+					</div>
+				</div>
+			</div>
+
+			<small class="hint">
+				<i class="bi bi-info-circle"></i>
+				Alle ydelser varer en arbejdsdag på 7,5 timer.
+				Standarddagspris: <strong>@((_createDto.StandardHourlyRate * Duration).ToString("N2")) kr.</strong>
+				(før niveaufaktor og rabat). Ydelsesnummeret tildeles automatisk.
+			</small>
+		</div>
+	</div>
+
+	<!-- Knapper -->
+	<div class="form-actions">
+		<button class="btn btn-outline-secondary" @onclick="Reset">Nulstil</button>
+		<button class="btn btn-primary" @onclick="CreateService" disabled="@_isSaving">
+			<i class="bi bi-plus-lg"></i> @(_isSaving ? "Opretter..." : "Opret ydelse")
+		</button>
+	</div>
+</div>
+
+@code
+{
+	private const decimal Duration = 7.5m;
+
+	private CreateServiceDto _createDto = NewDto();
+	private string? _errorMessage;
+	private string? _successMessage;
+	private bool _isSaving;
+
+	/* Ny tom formular. Varigheden er altid 7,5 timer */
+	private static CreateServiceDto NewDto() =>
+		new CreateServiceDto { StandardDuration = Duration };
+
+	private async Task CreateService()
+	{
+		/* Forhindrer dobbeltoprettelse ved dobbeltklik */
+		if (_isSaving)
+		{
+			return;
+		}
+
+		try
+		{
+			_isSaving = true;
+			_errorMessage = null;
+			_successMessage = null;
+
+			await CreateServiceUseCase.ExecuteAsync(_createDto);
+
+			_successMessage = $"{_createDto.ServiceName.Trim()} er oprettet.";
+			_createDto = NewDto();
+		}
+		catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+		{
+			_errorMessage = ex.UserMessage();
+		}
+		finally
+		{
+			_isSaving = false;
+		}
+	}
+
+	private void Reset()
+	{
+		_createDto = NewDto();
+		_errorMessage = null;
+		_successMessage = null;
+	}
+}

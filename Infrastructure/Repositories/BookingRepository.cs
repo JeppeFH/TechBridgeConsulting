@@ -138,4 +138,15 @@ public class BookingRepository : IBookingRepository
         using AppDbContext context = _contextFactory.CreateDbContext();
         return await context.Bookings.CountAsync(b => b.CustomerId == customerId && b.BookingStatus == BookingStatusEnum.Completed);
     }
+
+    public async Task<Dictionary<Guid, int>> CountCompletedBookingsPerCustomer()
+    {
+        using AppDbContext context = _contextFactory.CreateDbContext();
+
+        return await context.Bookings
+            .Where(b => b.BookingStatus == BookingStatusEnum.Completed)
+            .GroupBy(b => b.CustomerId)
+            .Select(b => new { CustomerId = b.Key, Count = b.Count() })
+            .ToDictionaryAsync(b => b.CustomerId, b => b.Count);
+    }
 }

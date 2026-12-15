@@ -16,7 +16,8 @@
   }
 
 .top-row {
-  min-height: 3.5rem;
+  width: 100%;
+  min-height: 4.5rem;
   background-color: #172033;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
@@ -29,6 +30,40 @@
   font-weight: 600;
   color: #ffffff;
   text-decoration: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-logo {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.brand-name {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.brand-sub {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin-top: 0.2rem;
 }
 
 .bi {

@@ -1,4 +1,5 @@
 <Solution>
+    <Folder Name="/Docs/" />
     <Folder Name="/Docs/Decisions/">
     <File Path="Docs/Decisions/0000-skabelon.md" />
     <File Path="Docs/Decisions/0001-domain-centric-architecture.md" />
