@@ -59,18 +59,21 @@
 
 			return path switch
 			{
-				"" => new List<Crumb> { new Crumb("Bookinger", "/bookinger") },
-				"opret-booking" => new List<Crumb>
-				{
-					new Crumb("Bookinger", "/bookinger"),
-					new Crumb("Opret booking", "/opret-booking")
-				},
-				
+				"" => new List<Crumb> { new Crumb("Hjem", "/") },
+
+				"bookinger" => new List<Crumb> { new Crumb("Bookinger", "/bookinger") },
+
+				"opret-ny-booking" => new List<Crumb>
+			{
+				new Crumb("Bookinger", "/bookinger"),
+				new Crumb("Opret ny booking", "/opret-ny-booking")
+			},
+
 				_ when path.StartsWith("rediger-booking/") => new List<Crumb>
-				{
-					new Crumb("Bookinger", "/bookinger"),
-					new Crumb("Rediger booking", "/" + path)
-				},
+			{
+				new Crumb("Bookinger", "/bookinger"),
+				new Crumb("Rediger booking", "/" + path)
+			},
 
 				"ydelser" => new List<Crumb> { new Crumb("Ydelser", "/ydelser") },
 				"opret-ny-ydelse" => new List<Crumb>

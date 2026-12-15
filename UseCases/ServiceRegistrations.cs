@@ -74,6 +74,7 @@ public static class ServiceRegistrations
         services.AddScoped<IUpdateBookingUseCase, UpdateBookingUseCase>();
         services.AddScoped<IGetAllBookingsQuery, GetAllBookingsQuery>();
         services.AddScoped<IGetBookingByIdQuery, GetBookingByIdQuery>();
+        services.AddScoped<IGetBookingPricePreviewQuery, GetBookingByPricePreviewQuery>();
 
         /* Rabat */
         services.AddScoped<IGetBestDiscountQuery, GetBestDiscountQuery>();

@@ -1,0 +1,358 @@
+@page "/bookinger"
+@rendermode InteractiveServer
+@using System.Globalization
+@using Domain.Enums
+@using Facade.DTO.Booking
+@using Facade.Queries.Booking
+@using Facade.DTO.Customer
+@using Facade.Queries.Customer
+@using Facade.DTO.Service
+@using Facade.Queries.Service
+@using Facade.DTO.Employee
+@using Facade.Queries.Employee
+@using Facade.DTO.Campaign
+@using Facade.Queries.Campaign
+@inject IGetAllBookingsQuery GetAllBookingsQuery
+@inject IGetAllCustomersQuery GetAllCustomersQuery
+@inject IGetAllServicesQuery GetAllServicesQuery
+@inject IGetAllEmployeesQuery GetAllEmployeesQuery
+@inject IGetAllCampaignsQuery GetAllCampaignsQuery
+
+<PageTitle>Bookinger</PageTitle>
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1>Bookinger</h1>
+        <p>Overblik over konsulentopgaver, månedlig omsætning og reservationer</p>
+    </div>
+    <div class="header-actions">
+        <input type="date" class="form-control date-picker" aria-label="Vælg dato" @bind="_selectedDate" />
+        <a href="/opret-ny-booking" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Opret ny booking
+        </a>
+    </div>
+</div>
+
+<!-- Infobokse med nøgletal for den valgte dato og måned -->
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-title">Aktive bookinger <i class="bi bi-calendar-check"></i></div>
+        <div class="stat-value">@MonthBookings.Count(IsActive)</div>
+        <div class="stat-foot">@MonthBookings.Count() bookinger i @MonthLabel</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">Månedsomsætning <i class="bi bi-cash-stack"></i></div>
+        <div class="stat-value">@Revenue.ToString("N2", Danish) kr.</div>
+        <div class="stat-foot">Samlet bookingværdi i @MonthLabel, aflyste fraregnet</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">Aktive kampagner <i class="bi bi-megaphone"></i></div>
+        <div class="stat-value">@ActiveCampaigns.Count() aktive</div>
+        <div class="stat-foot">Bedste rabat vælges automatisk</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">Ledige konsulenter <i class="bi bi-people"></i></div>
+        <div class="stat-value">@AvailableEmployees af @_employees.Count</div>
+        <div class="stat-foot">@(_selectedDate == Today ? "I dag" : "Den") @_selectedDate.ToString("d. MMMM yyyy", Danish)</div>
+    </div>
+</div>
+
+<!-- Søgning og filtre -->
+<div class="panel filter-panel">
+    <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input class="form-control font-size" placeholder="Søg CVR, kundenavn eller bookingnummer"
+               @bind="_search" @bind:event="oninput" />
+    </div>
+
+	<select class="form-select font-size" @bind="_serviceFilter">
+        <option value="@Guid.Empty">Alle ydelser</option>
+        @foreach (ReadServiceDto service in _services.OrderBy(s => s.ServiceName))
+        {
+            <option value="@service.ServiceId">@service.ServiceName</option>
+        }
+    </select>
+
+	<select class="form-select font-size" @bind="_statusFilter">
+        <option value="">Alle statusser</option>
+        @foreach (BookingStatusEnum status in Enum.GetValues<BookingStatusEnum>())
+        {
+            <option value="@status">@StatusText(status)</option>
+        }
+    </select>
+
+	<select class="form-select font-size" @bind="_employeeFilter">
+        <option value="@Guid.Empty">Alle konsulenter</option>
+        @foreach (ReadEmployeeDto employee in _employees.OrderBy(e => e.FullName))
+        {
+            <option value="@employee.EmployeeId">@employee.FullName</option>
+        }
+    </select>
+
+	<button class="btn btn-link reset-button font-size" @onclick="ResetFilters">
+        <i class="bi bi-arrow-counterclockwise"></i> Nulstil
+    </button>
+</div>
+
+<!-- Liste over  bookinger i den valgte måned -->
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table list-table booking-table mb-0">
+            <thead>
+                <tr>
+                    <th>Booking nr.</th>
+                    <th>Kunde / virksomhed</th>
+                    <th>Ydelse</th>
+                    <th>Tildelt konsulent</th>
+                    <th>Dato</th>
+                    <th>Varighed</th>
+                    <th>Beregnet pris</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (ReadBookingDto booking in FilteredBookings)
+                {
+                    ReadCustomerDto? customer = CustomerOf(booking);
+                    ReadEmployeeDto? employee = FirstEmployeeOf(booking);
+                    int extraLines = booking.BookingLines.Count - 1;
+
+                    <tr class="@(booking.BookingStatus == BookingStatusEnum.Cancelled ? "cancelled" : "")">
+                        <td class="booking-number font-size">#@booking.BookingNumber</td>
+
+                        <td>
+                            <div class="name">@(customer?.CompanyName ?? "Ukendt kunde")</div>
+                            <div class="sub">CVR: @(customer?.CvrNumber ?? "-")</div>
+                        </td>
+
+                        <td>
+							<div class="font-size">@FirstServiceName(booking)</div>
+                            <div class="sub">
+                                @(extraLines > 0 ? $"+ {extraLines} ydelse(r) mere" : booking.OnSite ? "On-site" : "Remote")
+                            </div>
+                        </td>
+
+                        <td>
+                            @if (employee is null)
+                            {
+                                <span class="text-muted">Ikke tildelt</span>
+                            }
+                            else
+                            {
+								<div>
+									<div class="font-size">@employee.FullName</div>
+                                     <div class="sub">@EmployeeRole(employee)</div>
+								 </div>
+                            }
+                        </td>
+
+                        <td>
+							<div class="font-size">@booking.Date.ToString("d. MMM yyyy", Danish)</div>
+                            <div class="sub">@Danish.TextInfo.ToTitleCase(booking.Date.ToString("dddd", Danish))</div>
+                        </td>
+
+						<td class="font-size">@booking.BookingLines.Sum(l => l.Duration).ToString("0.#", Danish) timer</td>
+
+                        <td>
+                            <div class="fw-semibold">@booking.TotalSum.ToString("N2", Danish) kr.</div>
+							<div class="sub discount font-size">
+                                @(string.IsNullOrEmpty(booking.DiscountDescription) ? "Ingen rabat" : booking.DiscountDescription)
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="badge-status @StatusCss(booking.BookingStatus)">@StatusText(booking.BookingStatus)</span>
+                        </td>
+
+                        <td class="text-end button">
+                            <a href="/rediger-booking/@booking.BookingId" class="btn btn-sm btn-outline-primary text-nowrap">
+                                <i class="bi bi-pencil-square"></i> Rediger
+                            </a>
+                        </td>
+                    </tr>
+                }
+
+                @if (!FilteredBookings.Any())
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-5">Ingen bookinger matcher dine filtre i @MonthLabel.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer">
+        Viser @FilteredBookings.Count() af @MonthBookings.Count() bookinger i @MonthLabel
+    </div>
+</div>
+
+@code
+{
+    private static readonly CultureInfo Danish = new CultureInfo("da-DK");
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+
+    private List<ReadBookingDto> _bookings = new List<ReadBookingDto>();
+    private List<ReadCustomerDto> _customers = new List<ReadCustomerDto>();
+    private List<ReadServiceDto> _services = new List<ReadServiceDto>();
+    private List<ReadEmployeeDto> _employees = new List<ReadEmployeeDto>();
+    private List<ReadCampaignDto> _campaigns = new List<ReadCampaignDto>();
+
+    private DateOnly _selectedDate = Today;
+    private string _search = string.Empty;
+    private Guid _serviceFilter = Guid.Empty;
+    private string _statusFilter = string.Empty;
+    private Guid _employeeFilter = Guid.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _bookings = await GetAllBookingsQuery.Execute();
+        _customers = await GetAllCustomersQuery.Execute();
+        _services = await GetAllServicesQuery.ExecuteAsync();
+        _employees = await GetAllEmployeesQuery.Execute();
+        _campaigns = await GetAllCampaignsQuery.ExecuteAsync();
+    }
+
+    /* Til bokse med nøgletal */
+
+    private string MonthLabel => _selectedDate.ToString("MMMM yyyy", Danish);
+
+    /* Alle bookinger i den måned, den valgte dato ligger i */
+    private IEnumerable<ReadBookingDto> MonthBookings =>
+        _bookings.Where(b => b.Date.Year == _selectedDate.Year && b.Date.Month == _selectedDate.Month);
+
+    /* Oprettede og bekræftede bookinger er stadig i gang */
+    private static bool IsActive(ReadBookingDto booking) =>
+        booking.BookingStatus == BookingStatusEnum.Created || booking.BookingStatus == BookingStatusEnum.Confirmed;
+
+    private decimal Revenue =>
+        MonthBookings.Where(b => b.BookingStatus != BookingStatusEnum.Cancelled).Sum(b => b.TotalSum);
+
+    /* Kampagner, der gælder på den valgte dato */
+    private IEnumerable<ReadCampaignDto> ActiveCampaigns =>
+        _campaigns.Where(c => c.StartDate <= _selectedDate && c.EndDate >= _selectedDate);
+
+    /* Samme regel som IsEmployeeBooked. Aflyste og udeblevne bookinger optager ikke konsulenten */
+    private int AvailableEmployees
+    {
+        get
+        {
+            HashSet<Guid> busy = _bookings
+                .Where(b => b.Date == _selectedDate)
+                .Where(b => b.BookingStatus != BookingStatusEnum.Cancelled && b.BookingStatus != BookingStatusEnum.Absent)
+                .SelectMany(b => b.BookingLines)
+                .Select(l => l.EmployeeId)
+                .ToHashSet();
+
+            return _employees.Count(e => !busy.Contains(e.EmployeeId));
+        }
+    }
+
+    /* Søgning og filtre */
+
+    private IEnumerable<ReadBookingDto> FilteredBookings
+    {
+        get
+        {
+            IEnumerable<ReadBookingDto> result = MonthBookings;
+
+            if (!string.IsNullOrWhiteSpace(_search))
+            {
+                result = result.Where(b =>
+                {
+                    ReadCustomerDto? customer = CustomerOf(b);
+                    return b.BookingNumber.ToString().Contains(_search) ||
+                           (customer is not null &&
+                            (customer.CompanyName.Contains(_search, StringComparison.OrdinalIgnoreCase) ||
+                             customer.CvrNumber.Contains(_search)));
+                });
+            }
+
+            if (_serviceFilter != Guid.Empty)
+            {
+                result = result.Where(b => b.BookingLines.Any(l => l.ServiceId == _serviceFilter));
+            }
+
+            if (_statusFilter != string.Empty)
+            {
+                result = result.Where(b => b.BookingStatus.ToString() == _statusFilter);
+            }
+
+            if (_employeeFilter != Guid.Empty)
+            {
+                result = result.Where(b => b.BookingLines.Any(l => l.EmployeeId == _employeeFilter));
+            }
+
+            return result.OrderBy(b => b.Date).ThenBy(b => b.BookingNumber);
+        }
+    }
+
+    private void ResetFilters()
+    {
+        _search = string.Empty;
+        _serviceFilter = Guid.Empty;
+        _statusFilter = string.Empty;
+        _employeeFilter = Guid.Empty;
+    }
+
+
+    /* Opslag til visning  */
+
+    private ReadCustomerDto? CustomerOf(ReadBookingDto booking) =>
+        _customers.FirstOrDefault(c => c.CustomerId == booking.CustomerId);
+
+    private ReadEmployeeDto? FirstEmployeeOf(ReadBookingDto booking)
+    {
+        ReadBookingLineDto? line = booking.BookingLines.FirstOrDefault();
+        return line is null ? null : _employees.FirstOrDefault(e => e.EmployeeId == line.EmployeeId);
+    }
+
+    private string FirstServiceName(ReadBookingDto booking)
+    {
+        ReadBookingLineDto? line = booking.BookingLines.FirstOrDefault();
+        ReadServiceDto? service = line is null ? null : _services.FirstOrDefault(s => s.ServiceId == line.ServiceId);
+        return service?.ServiceName ?? "Ingen ydelse";
+    }
+
+    private static string EmployeeRole(ReadEmployeeDto employee)
+    {
+        if (employee.IsFreelancer)
+        {
+            return "Freelancer";
+        }
+
+        return employee.ExperienceLevel switch
+        {
+            ExperienceLevel.Junior => "Junior",
+            ExperienceLevel.Consultant => "Konsulent",
+            ExperienceLevel.Senior => "Senior",
+            ExperienceLevel.ChiefConsultant => "Chefkonsulent",
+            _ => string.Empty
+        };
+    }
+
+    private static string StatusText(BookingStatusEnum status) => status switch
+    {
+        BookingStatusEnum.Created => "Oprettet",
+        BookingStatusEnum.Confirmed => "Bekræftet",
+        BookingStatusEnum.Completed => "Gennemført",
+        BookingStatusEnum.Cancelled => "Aflyst",
+        BookingStatusEnum.Absent => "Udeblevet",
+        _ => "Ukendt"
+    };
+
+    private static string StatusCss(BookingStatusEnum status) => status switch
+    {
+        BookingStatusEnum.Created => "status-created",
+        BookingStatusEnum.Confirmed => "status-confirmed",
+        BookingStatusEnum.Completed => "status-completed",
+        BookingStatusEnum.Cancelled => "status-cancelled",
+        BookingStatusEnum.Absent => "status-absent",
+        _ => string.Empty
+    };
+}

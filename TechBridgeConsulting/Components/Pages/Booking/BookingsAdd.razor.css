@@ -1,0 +1,304 @@
+/* Ramme */
+.booking-container {
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border-bottom: 1px solid #dbeafe;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 4px solid #cbd5e1;
+  color: #64748b;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.step-number {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background-color: #cbd5e1;
+  color: #ffffff;
+  font-size: 0.75rem;
+}
+
+.step.done {
+  border-color: #245eee;
+  color: #0b1c30;
+}
+
+  .step.done .step-number {
+    background-color: #245eee;
+  }
+
+.container-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 1.75rem;
+}
+
+.step-label {
+  margin-bottom: 0.75rem;
+  color: #64748b;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sub {
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+/* Trin 1 */
+.onsite-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.4rem;
+}
+
+.info-box {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 8px;
+  background-color: #eff3ff;
+}
+
+  .info-box h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .info-box p {
+    margin: 0.25rem 0 0;
+  }
+
+.loyalty-none {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+
+.loyalty-bronze {
+  background-color: #fde7d3;
+  color: #9a4a12;
+}
+
+.loyalty-silver {
+  background-color: #e2e8f0;
+  color: #334155;
+}
+
+.loyalty-gold {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+/* Trin 2 */
+.spec-box {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  background-color: #e3f1e9;
+  color: #14532d;
+  font-size: 0.875rem;
+}
+
+.line-card {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid #e1e9f7;
+  border-radius: 10px;
+  background-color: #fbfcff;
+}
+
+.line-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.rate-box {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background-color: #f2f6ff;
+}
+
+  .rate-box .sub {
+    display: block;
+  }
+
+.consultant-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 4.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background-color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+}
+
+  .consultant-card:hover:not(.locked) {
+    border-color: #93b4f5;
+  }
+
+  .consultant-card.selected {
+    border-color: #2563eb;
+    background-color: #eff6ff;
+    box-shadow: 0 0 0 1px #2563eb;
+  }
+
+  .consultant-card.locked {
+    background-color: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+  }
+
+.consultant-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.consultant-name {
+  display: block;
+  font-weight: 600;
+}
+
+.status-free {
+  background-color: #dcefe3;
+  color: #006329;
+}
+
+.status-busy {
+  background-color: #e2e8f0;
+  color: #475569;
+}
+
+/* Trin 4 */
+.price-box {
+  padding: 1.25rem;
+  border-radius: 10px;
+  background-color: #eff3ff;
+}
+
+  .price-box.empty {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #64748b;
+  }
+
+    .price-box.empty i {
+      font-size: 1.5rem;
+    }
+
+.price-row,
+.discount-row,
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.price-row {
+  padding: 0.6rem 0;
+}
+
+.discount-row {
+  margin: 0.75rem 0;
+  padding: 1rem;
+  border-radius: 8px;
+  background-color: #f3f5fc;
+  color: #475569;
+}
+
+  .discount-row.winner {
+    background-color: #daeee2;
+    color: #14532d;
+  }
+
+  .discount-row strong {
+    font-size: 1.4rem;
+  }
+
+.total-row {
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #dbeafe;
+}
+
+  .total-row h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .total-row strong {
+    color: #004ac6;
+    font-size: 1.9rem;
+    letter-spacing: -0.02em;
+  }
+
+.saving {
+  color: #166534;
+  font-size: 0.8rem;
+}
+
+/* Bundlinje */
+.booking-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background-color: #eff3ff;
+}
+
+.btn-secondary-soft {
+  background-color: #e5eeff;
+  color: #0b1c30;
+}
+
+  .btn-secondary-soft:hover {
+    background-color: #d6e4ff;
+  }
+
+@media (max-width: 768px) {
+  .stepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .booking-container {
+    padding: 1.25rem;
+  }
+}
