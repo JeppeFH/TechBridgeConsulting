@@ -1,0 +1,34 @@
+/* Kampagnetype vises med blå */
+.badge-type {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+/* Status ud fra dags dato */
+.status-active {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.status-upcoming {
+  background-color: #e0e7ff;
+  color: #3730a3;
+}
+
+.status-expired {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+
+/* Periode i listen */
+.period {
+  font-size: 0.85rem;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+/* Firkanten viser rabatprocent så den skal være lidt bredere */
+.avatar {
+  min-width: 2.75rem;
+  font-size: 0.8rem;
+}

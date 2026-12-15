@@ -1,0 +1,45 @@
+/* ----- Fælles css for oprettelsessider ----- */
+/* ----- Side-specifikke detaljer ligger i sidens egen .razor.css ----- */
+
+/* Afstand mellem boksene i formularen */
+.form-wrapper .panel {
+  margin-bottom: 1.5rem;
+}
+
+/* Knapper nederst */
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+/* Valgbare felter med checkbox, fx kompetencer og ydelser */
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.6rem;
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  cursor: pointer;
+}
+
+  .check-item:hover {
+    border-color: #93c5fd;
+  }
+
+  .check-item.selected {
+    border-color: #1d4ed8;
+    background-color: #eff6ff;
+  }
+
+  .check-item .form-check-input {
+    margin: 0;
+  }
+

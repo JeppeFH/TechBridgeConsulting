@@ -1,0 +1,168 @@
+@page "/opret-ny-kunde"
+@rendermode InteractiveServer
+@using Facade.Commands.Customer
+@using Facade.DTO.Customer
+@inject ICreateCustomerUseCase CreateCustomerUseCase
+
+<PageTitle>Opret ny kunde</PageTitle>
+
+<!-- Header -->
+<div class="page-header">
+	<div>
+		<h1>Opret ny kunde</h1>
+		<p>Registrér en erhvervskunde med virksomhedsoplysninger, kontaktperson og adresse</p>
+	</div>
+	<a href="/kundekartotek" class="btn btn-outline-secondary">
+		<i class="bi bi-arrow-left"></i> Tilbage til kundekartoteket
+	</a>
+</div>
+
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+	<div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill"></i> @_errorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(_successMessage))
+{
+	<div class="alert alert-success">
+		<i class="bi bi-check-circle-fill"></i> @_successMessage
+		<a href="/kundekartotek" class="alert-link ms-1">Se kundekartoteket</a>
+	</div>
+}
+
+<div class="form-wrapper">
+
+	<!-- Virksomhed -->
+	<div class="panel">
+		<div class="panel-header"><i class="bi bi-building"></i> Virksomhed</div>
+		<div class="panel-body">
+			<div class="row g-3">
+				<div class="col-md-6">
+					<label class="field-label">Firmanavn <span class="required">*</span></label>
+					<input class="form-control" @bind="_createDto.CompanyName" />
+				</div>
+				<div class="col-md-3">
+					<label class="field-label">CVR <span class="required">*</span></label>
+					<input class="form-control" maxlength="8" @bind="_createDto.CvrNumber" />
+				</div>
+				<div class="col-md-3">
+					<label class="field-label">Stiftelsesdato <span class="required">*</span></label>
+					<input type="date" class="form-control" @bind="_createDto.FoundingDate" />
+				</div>
+			</div>
+			<small class="hint"><i class="bi bi-info-circle"></i> CVR skal være 8 cifre og må ikke findes i forvejen.</small>
+		</div>
+	</div>
+
+	<!-- Kontaktperson -->
+	<div class="panel">
+		<div class="panel-header"><i class="bi bi-person-vcard"></i> Kontaktperson</div>
+		<div class="panel-body">
+			<div class="row g-3">
+				<div class="col-md-4">
+					<label class="field-label">Navn <span class="required">*</span></label>
+					<input class="form-control" @bind="_createDto.ContactPerson" />
+				</div>
+				<div class="col-md-4">
+					<label class="field-label">E-mail</label>
+					<input type="email" class="form-control" @bind="_createDto.Email" />
+				</div>
+				<div class="col-md-4">
+					<label class="field-label">Telefon</label>
+					<input class="form-control" @bind="_createDto.PhoneNumber" />
+				</div>
+			</div>
+			<small class="hint"><i class="bi bi-info-circle"></i> Angiv mindst én kontaktoplysning (e-mail eller telefon).</small>
+		</div>
+	</div>
+
+	<!-- Adresse -->
+	<div class="panel">
+		<div class="panel-header"><i class="bi bi-geo-alt"></i> Adresse</div>
+		<div class="panel-body">
+			<div class="row g-3">
+				<div class="col-md-6">
+					<label class="field-label">Gadenavn <span class="required">*</span></label>
+					<input class="form-control" @bind="_createDto.Street" />
+				</div>
+				<div class="col-md-2">
+					<label class="field-label">Husnummer <span class="required">*</span></label>
+					<input class="form-control" @bind="_createDto.HouseNumber" />
+				</div>
+				<div class="col-md-2">
+					<label class="field-label">Postnummer <span class="required">*</span></label>
+					<input class="form-control" @bind="_createDto.PostalCode" />
+				</div>
+				<div class="col-md-2">
+					<label class="field-label">By <span class="required">*</span></label>
+					<input class="form-control" @bind="_createDto.City" />
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Noter -->
+	<div class="panel">
+		<div class="panel-header"><i class="bi bi-journal-text"></i> Noter</div>
+		<div class="panel-body">
+			<textarea class="form-control" rows="3" placeholder="F.eks. branche, tekniske præferencer eller tidligere samarbejder"
+					  @bind="_createDto.Notes"></textarea>
+		</div>
+	</div>
+
+	<!-- Knapper -->
+	<div class="form-actions">
+		<button class="btn btn-outline-secondary" @onclick="Reset">Nulstil</button>
+		<button class="btn btn-primary" @onclick="CreateCustomer" disabled="@_isSaving">
+			<i class="bi bi-building-add"></i> @(_isSaving ? "Opretter..." : "Opret kunde")
+		</button>
+	</div>
+</div>
+
+@code
+{
+	private CreateCustomerDto _createDto = NewDto();
+	private string? _errorMessage;
+	private string? _successMessage;
+	private bool _isSaving;
+
+	/* Ny tom formular. Stiftelsesdato starter i dag. */
+	private static CreateCustomerDto NewDto() =>
+		new CreateCustomerDto { FoundingDate = DateOnly.FromDateTime(DateTime.Today) };
+
+	private async Task CreateCustomer()
+	{
+		/* Forhindrer dobbeltoprettelse ved dobbeltklik */
+		if (_isSaving)
+		{
+			return;
+		}
+
+		try
+		{
+			_isSaving = true;
+			_errorMessage = null;
+			_successMessage = null;
+
+			await CreateCustomerUseCase.Execute(_createDto);
+
+			_successMessage = $"{_createDto.CompanyName.Trim()} er oprettet.";
+			_createDto = NewDto();
+		}
+		catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+		{
+			_errorMessage = ex.UserMessage();
+		}
+		finally
+		{
+			_isSaving = false;
+		}
+	}
+
+	private void Reset()
+	{
+		_createDto = NewDto();
+		_errorMessage = null;
+		_successMessage = null;
+	}
+}

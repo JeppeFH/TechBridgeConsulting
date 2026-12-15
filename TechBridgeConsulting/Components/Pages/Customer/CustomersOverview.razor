@@ -1,0 +1,351 @@
+@page "/kundekartotek"
+@rendermode InteractiveServer
+@using System.Globalization
+@using Domain.Enums
+@using Facade.Commands.Customer
+@using Facade.Queries.Customer
+@using Facade.DTO.Customer
+@inject IUpdateCustomerUseCase UpdateCustomerUseCase
+@inject IGetAllCustomersQuery GetAllCustomersQuery
+
+<PageTitle>Kundekartotek</PageTitle>
+
+<!-- Header -->
+<div class="page-header">
+	<div>
+		<h1>Kundekartotek</h1>
+		<p>Administration af erhvervskunder, kontaktoplysninger og stamkundeniveau</p>
+	</div>
+	<a href="/opret-ny-kunde" class="btn btn-primary">
+		<i class="bi bi-plus-lg"></i> Opret ny kunde
+	</a>
+</div>
+
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+	<div class="alert alert-danger">@_errorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(_successMessage))
+{
+	<div class="alert alert-success">@_successMessage</div>
+}
+
+<!-- Søgning og filter -->
+<div class="filter-bar">
+	<div class="search-box">
+		<i class="bi bi-search"></i>
+		<input class="form-control" placeholder="Søg på firmanavn, CVR eller kundenummer"
+			   @bind="_search" @bind:event="oninput" />
+	</div>
+
+	<select class="form-select" @bind="_levelFilter">
+		<option value="">Alle niveauer</option>
+		@foreach (LoyaltyLevelEnum level in Enum.GetValues<LoyaltyLevelEnum>())
+		{
+			<option value="@level">@LevelText(level)</option>
+		}
+	</select>
+
+	<span class="result-count">Viser @FilteredCustomers.Count() af @_customers.Count kunder</span>
+</div>
+
+<div class="row g-4">
+	<!-- Venstre: liste over kunder -->
+	<div class="col-lg-7">
+		<div class="panel">
+			<div class="panel-header">
+				<i class="bi bi-building"></i> Registrerede kunder
+			</div>
+
+			<table class="table list-table mb-0">
+				<thead>
+					<tr>
+						<th>Kunde</th>
+						<th>Kontaktperson</th>
+						<th>Niveau</th>
+						<th class="text-center">Gennemførte</th>
+					</tr>
+				</thead>
+				<tbody>
+					@foreach (ReadCustomerDto customer in FilteredCustomers)
+					{
+						<tr class="@(customer.CustomerId == _selectedId ? "selected" : "")"
+							@onclick="() => SelectCustomer(customer)">
+							<td>
+								<div class="list-cell">
+									<span class="avatar">@Initials(customer.CompanyName)</span>
+									<div>
+										<div class="name">@customer.CompanyName</div>
+										<div class="sub">Kundenr. @customer.CustomerNumber | CVR @customer.CvrNumber</div>
+									</div>
+								</div>
+							</td>
+							<td>@customer.ContactPerson</td>
+							<td><span class="badge-level @LevelCss(customer.LoyaltyLevel)">@LevelText(customer.LoyaltyLevel)</span></td>
+							<td class="text-center fw-semibold">@customer.CompletedBookings</td>
+						</tr>
+					}
+
+					@if (!FilteredCustomers.Any())
+					{
+						<tr>
+							<td colspan="4" class="text-center text-muted py-4">Ingen kunder matcher søgningen.</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<!-- Højre: detaljer eller redigering -->
+	<div class="col-lg-5">
+		@if (SelectedCustomer is null)
+		{
+			<div class="panel detail-panel empty">
+				<i class="bi bi-building"></i>
+				<p class="mt-2 mb-0">Vælg en kunde i listen for at se flere oplysninger.</p>
+			</div>
+		}
+		else if (_editDto is null)
+		{
+			<div class="panel detail-panel">
+				<div class="detail-label">Valgt kunde</div>
+				<div class="detail-top">
+					<h2>@SelectedCustomer.CompanyName</h2>
+					<span class="avatar large">@Initials(SelectedCustomer.CompanyName)</span>
+				</div>
+
+				<div class="d-flex flex-wrap gap-2 mb-3">
+					<span class="badge-level @LevelCss(SelectedCustomer.LoyaltyLevel)">@LevelText(SelectedCustomer.LoyaltyLevel)</span>
+					<span class="badge-type">Kundenr. @SelectedCustomer.CustomerNumber</span>
+					<span class="badge-type">CVR @SelectedCustomer.CvrNumber</span>
+					<span class="badge-type">@SelectedCustomer.CompletedBookings gennemførte bookinger</span>
+				</div>
+
+				<div class="detail-section">
+					<div class="section-title">Kontaktperson</div>
+					<div class="contact-line"><i class="bi bi-person"></i> @SelectedCustomer.ContactPerson</div>
+					<div class="contact-line"><i class="bi bi-envelope"></i> @SelectedCustomer.Email</div>
+					<div class="contact-line"><i class="bi bi-telephone"></i> @SelectedCustomer.PhoneNumber</div>
+				</div>
+
+				<div class="detail-section">
+					<div class="section-title">Virksomhed</div>
+					<div class="contact-line">
+						<i class="bi bi-geo-alt"></i>
+						@SelectedCustomer.Street @SelectedCustomer.HouseNumber, @SelectedCustomer.PostalCode @SelectedCustomer.City
+					</div>
+					<div class="contact-line"><i class="bi bi-calendar3"></i> Stiftet @FormatDate(SelectedCustomer.FoundingDate)</div>
+				</div>
+
+				@if (!string.IsNullOrWhiteSpace(SelectedCustomer.Notes))
+				{
+					<div class="detail-section">
+						<div class="section-title">Noter</div>
+						<p class="mb-0 small">@SelectedCustomer.Notes</p>
+					</div>
+				}
+
+				<button class="btn btn-outline-primary w-100" @onclick="StartEdit">
+					<i class="bi bi-pencil-square"></i> Rediger oplysninger
+				</button>
+			</div>
+		}
+		else
+		{
+			<div class="panel detail-panel">
+				<div class="detail-label">Rediger kunde</div>
+				<h2 class="mb-3">@SelectedCustomer.CompanyName</h2>
+
+				<div class="row">
+					<div class="col-12 mb-2">
+						<label class="field-label">Firmanavn</label>
+						<input class="form-control" @bind="_editDto.CompanyName" />
+					</div>
+					<div class="col-sm-6 mb-2">
+						<label class="field-label">CVR</label>
+						<input class="form-control" @bind="_editDto.CvrNumber" />
+					</div>
+					<div class="col-sm-6 mb-2">
+						<label class="field-label">Stiftelsesdato</label>
+						<input type="date" class="form-control" @bind="_editDto.FoundingDate" />
+					</div>
+					<div class="col-12 mb-2">
+						<label class="field-label">Kontaktperson</label>
+						<input class="form-control" @bind="_editDto.ContactPerson" />
+					</div>
+					<div class="col-sm-6 mb-2">
+						<label class="field-label">E-mail</label>
+						<input type="email" class="form-control" @bind="_editDto.Email" />
+					</div>
+					<div class="col-sm-6 mb-2">
+						<label class="field-label">Telefon</label>
+						<input class="form-control" @bind="_editDto.PhoneNumber" />
+					</div>
+					<div class="col-sm-8 mb-2">
+						<label class="field-label">Gadenavn</label>
+						<input class="form-control" @bind="_editDto.Street" />
+					</div>
+					<div class="col-sm-4 mb-2">
+						<label class="field-label">Husnummer</label>
+						<input class="form-control" @bind="_editDto.HouseNumber" />
+					</div>
+					<div class="col-sm-4 mb-2">
+						<label class="field-label">Postnummer</label>
+						<input class="form-control" @bind="_editDto.PostalCode" />
+					</div>
+					<div class="col-sm-8 mb-2">
+						<label class="field-label">By</label>
+						<input class="form-control" @bind="_editDto.City" />
+					</div>
+					<div class="col-12 mb-3">
+						<label class="field-label">Noter</label>
+						<textarea class="form-control" rows="3" @bind="_editDto.Notes"></textarea>
+					</div>
+				</div>
+
+				<div class="d-flex gap-2">
+					<button class="btn btn-primary" @onclick="UpdateCustomer">
+						<i class="bi bi-check-lg"></i> Gem ændringer
+					</button>
+					<button class="btn btn-outline-secondary" @onclick="() => _editDto = null">Annuller</button>
+				</div>
+			</div>
+		}
+	</div>
+</div>
+
+@code
+{
+	private List<ReadCustomerDto> _customers = new List<ReadCustomerDto>();
+	private UpdateCustomerDto? _editDto;
+	private Guid? _selectedId;
+
+	private string _search = string.Empty;
+	private string _levelFilter = string.Empty;
+	private string? _errorMessage;
+	private string? _successMessage;
+
+	private static readonly CultureInfo Danish = new CultureInfo("da-DK");
+
+	protected override async Task OnInitializedAsync()
+	{
+		await LoadCustomers();
+	}
+
+	private async Task LoadCustomers()
+	{
+		_customers = await GetAllCustomersQuery.Execute();
+	}
+
+	private ReadCustomerDto? SelectedCustomer =>
+		_customers.FirstOrDefault(c => c.CustomerId == _selectedId);
+
+	/* Søgning på firmanavn, CVR og kundenummer, og filter på stamkundeniveau */
+	private IEnumerable<ReadCustomerDto> FilteredCustomers
+	{
+		get
+		{
+			IEnumerable<ReadCustomerDto> result = _customers;
+
+			if (!string.IsNullOrWhiteSpace(_search))
+			{
+				result = result.Where(c =>
+					c.CompanyName.Contains(_search, StringComparison.OrdinalIgnoreCase) ||
+					c.CvrNumber.Contains(_search) ||
+					c.CustomerNumber.ToString().Contains(_search));
+			}
+
+			if (_levelFilter != string.Empty)
+			{
+				result = result.Where(c => c.LoyaltyLevel.ToString() == _levelFilter);
+			}
+
+			return result.OrderBy(c => c.CompanyName);
+		}
+	}
+
+	private void SelectCustomer(ReadCustomerDto customer)
+	{
+		_selectedId = customer.CustomerId;
+		_editDto = null;
+		_errorMessage = null;
+		_successMessage = null;
+	}
+
+	/* Kopierer den valgte kunde over i redigeringsformularen */
+	private void StartEdit()
+	{
+		if (SelectedCustomer is null)
+		{
+			return;
+		}
+
+		_editDto = new UpdateCustomerDto
+		{
+			CustomerId = SelectedCustomer.CustomerId,
+			CompanyName = SelectedCustomer.CompanyName,
+			CvrNumber = SelectedCustomer.CvrNumber,
+			FoundingDate = SelectedCustomer.FoundingDate,
+			ContactPerson = SelectedCustomer.ContactPerson,
+			Email = SelectedCustomer.Email,
+			PhoneNumber = SelectedCustomer.PhoneNumber,
+			Street = SelectedCustomer.Street,
+			HouseNumber = SelectedCustomer.HouseNumber,
+			PostalCode = SelectedCustomer.PostalCode,
+			City = SelectedCustomer.City,
+			Notes = SelectedCustomer.Notes
+		};
+	}
+
+	private async Task UpdateCustomer()
+	{
+		if (_editDto is null)
+		{
+			return;
+		}
+
+		try
+		{
+			_errorMessage = null;
+			_successMessage = null;
+			await UpdateCustomerUseCase.Execute(_editDto);
+			_successMessage = "Ændringerne er gemt.";
+			_editDto = null;
+			await LoadCustomers();
+		}
+		catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+		{
+			_errorMessage = ex.UserMessage();
+		}
+	}
+
+	/* Forbogstaver i de to første ord af firmanavnet, fx "Novo Nordisk" bliver "NN" */
+	private static string Initials(string companyName)
+	{
+		string[] words = companyName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+		return string.Concat(words.Take(2).Select(w => w[0])).ToUpper();
+	}
+
+	private static string FormatDate(DateOnly date) => date.ToString("d. MMMM yyyy", Danish);
+
+	/* Danske navne til stamkundeniveauerne */
+	private static string LevelText(LoyaltyLevelEnum level) => level switch
+	{
+		LoyaltyLevelEnum.Bronze => "Bronze",
+		LoyaltyLevelEnum.Silver => "Sølv",
+		LoyaltyLevelEnum.Gold => "Guld",
+		_ => "Ingen"
+	};
+
+	/* Farve på niveau-mærket */
+	private static string LevelCss(LoyaltyLevelEnum level) => level switch
+	{
+		LoyaltyLevelEnum.Bronze => "loyalty-bronze",
+		LoyaltyLevelEnum.Silver => "loyalty-silver",
+		LoyaltyLevelEnum.Gold => "loyalty-gold",
+		_ => "loyalty-none"
+	};
+}
+

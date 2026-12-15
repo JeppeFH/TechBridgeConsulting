@@ -1,11 +1,12 @@
 using Domain;
+using Domain.Discounts.Loyalty;
 using Facade.DTO.Customer;
 
 namespace UseCases.Mapping;
 
 internal static class CustomerMapper
 {
-    internal static ReadCustomerDto ToDto(CustomerEntity customer)
+    internal static ReadCustomerDto ToDto(CustomerEntity customer, int completedBookings)
     {
         return new ReadCustomerDto
         {
@@ -21,7 +22,10 @@ internal static class CustomerMapper
             HouseNumber = customer.Address.HouseNumber,
             PostalCode = customer.Address.PostalCode,
             City = customer.Address.City,
-            Notes = customer.Notes
+            Notes = customer.Notes,
+
+            CompletedBookings = completedBookings,
+            LoyaltyLevel = LoyaltyPolicy.GetLevel(completedBookings)
         };
     }
 }

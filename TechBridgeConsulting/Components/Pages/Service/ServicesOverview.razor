@@ -1,0 +1,250 @@
+@page "/ydelser"
+@rendermode InteractiveServer
+@using Facade.Commands.Service
+@using Facade.Queries.Service
+@using Facade.DTO.Service
+@using Facade.Queries.Employee
+@using Facade.DTO.Employee
+@inject IUpdateServiceUseCase UpdateServiceUseCase
+@inject IGetAllServicesQuery GetAllServicesQuery
+@inject IGetAllEmployeesQuery GetAllEmployeesQuery
+
+<PageTitle>Ydelser</PageTitle>
+
+<!-- Header -->
+<div class="page-header">
+	<div>
+		<h1>Ydelser</h1>
+		<p>Konsulentydelser med standardtimepris og fast varighed på 7,5 timer pr. dag</p>
+	</div>
+	<a href="/opret-ny-ydelse" class="btn btn-primary">
+		<i class="bi bi-plus-lg"></i> Opret ny ydelse
+	</a>
+</div>
+
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+	<div class="alert alert-danger">@_errorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(_successMessage))
+{
+	<div class="alert alert-success">@_successMessage</div>
+}
+
+<!-- Søgning -->
+<div class="filter-bar">
+	<div class="search-box">
+		<i class="bi bi-search"></i>
+		<input class="form-control" placeholder="Søg på navn eller ydelsesnummer"
+			   @bind="_search" @bind:event="oninput" />
+	</div>
+
+	<span class="result-count">Viser @FilteredServices.Count() af @_services.Count ydelser</span>
+</div>
+
+<div class="row g-4">
+	<!-- Venstre: liste over ydelser -->
+	<div class="col-lg-7">
+		<div class="panel">
+			<div class="panel-header">
+				<i class="bi bi-laptop"></i> Registrerede ydelser
+			</div>
+
+			<table class="table list-table mb-0">
+				<thead>
+					<tr>
+						<th>Ydelse</th>
+						<th class="text-end">Timepris</th>
+						<th class="text-end">Dagspris</th>
+						<th class="text-center">Konsulenter</th>
+					</tr>
+				</thead>
+				<tbody>
+					@foreach (ReadServiceDto service in FilteredServices)
+					{
+						<tr class="@(service.ServiceId == _selectedId ? "selected" : "")"
+							@onclick="() => SelectService(service)">
+							<td>
+								<div class="list-cell">
+									<span class="avatar"><i class="bi bi-laptop"></i></span>
+									<div>
+										<div class="name">@service.ServiceName</div>
+										<div class="sub">Ydelsenr. @service.ServiceNumber | @service.StandardDuration.ToString("0.#") timer</div>
+									</div>
+								</div>
+							</td>
+							<td class="text-end">@service.StandardHourlyRate.ToString("N2") kr.</td>
+							<td class="text-end fw-semibold">@DayPrice(service.StandardHourlyRate).ToString("N2") kr.</td>
+							<td class="text-center">@EmployeesFor(service.ServiceId).Count</td>
+						</tr>
+					}
+
+					@if (!FilteredServices.Any())
+					{
+						<tr>
+							<td colspan="4" class="text-center text-muted py-4">Ingen ydelser matcher søgningen.</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<!-- Højre: Rediger valgt ydelse -->
+	<div class="col-lg-5">
+		@if (_editDto is null)
+		{
+			<div class="panel detail-panel empty">
+				<i class="bi bi-laptop"></i>
+				<p class="mt-2 mb-0">Vælg en ydelse i listen for at redigere den.</p>
+			</div>
+		}
+		else
+		{
+			List<ReadEmployeeDto> employees = EmployeesFor(_editDto.ServiceId);
+
+			<div class="panel detail-panel">
+				<div class="detail-label">Rediger ydelse</div>
+				<h2 class="mb-3">@_editDto.ServiceName</h2>
+
+				<label class="field-label">Ydelsesnavn</label>
+				<input class="form-control mb-3" @bind="_editDto.ServiceName" />
+
+				<div class="row">
+					<div class="col-sm-6 mb-3">
+						<label class="field-label">Standardtimepris</label>
+						<div class="input-group">
+							<input type="number" min="0" step="0.01" class="form-control"
+								   @bind="_editDto.StandardHourlyRate" @bind:event="oninput" />
+							<span class="input-group-text">kr.</span>
+						</div>
+					</div>
+					<div class="col-sm-6 mb-3">
+						<label class="field-label">Varighed</label>
+						<div class="input-group">
+							<input class="form-control" value="7,5" readonly />
+							<span class="input-group-text">timer</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="day-price mb-3">
+					<span>Standarddagspris</span>
+					<strong>@DayPrice(_editDto.StandardHourlyRate).ToString("N2") kr.</strong>
+				</div>
+				<small class="hint mb-3">Før niveaufaktor og rabat. Ændringer påvirker ikke eksisterende bookinger.</small>
+
+				<div class="detail-section">
+					<div class="section-title">Konsulenter med denne kompetence (@employees.Count)</div>
+					@if (employees.Count == 0)
+					{
+						<p class="text-muted small mb-0">Ingen medarbejdere tilbyder ydelsen endnu.</p>
+					}
+					else
+					{
+						<div class="d-flex flex-wrap gap-2">
+							@foreach (ReadEmployeeDto employee in employees)
+							{
+								<span class="chip">@employee.FullName</span>
+							}
+						</div>
+					}
+				</div>
+
+				<div class="d-flex gap-2">
+					<button class="btn btn-primary" @onclick="UpdateService">
+						<i class="bi bi-check-lg"></i> Gem ændringer
+					</button>
+					<button class="btn btn-outline-secondary" @onclick="CancelEdit">Annuller</button>
+				</div>
+			</div>
+		}
+	</div>
+</div>
+
+@code
+{
+	private const decimal Duration = 7.5m;
+
+	private List<ReadServiceDto> _services = new List<ReadServiceDto>();
+	private List<ReadEmployeeDto> _employees = new List<ReadEmployeeDto>();
+	private UpdateServiceDto? _editDto;
+	private Guid? _selectedId;
+	private string _search = string.Empty;
+	private string? _errorMessage;
+	private string? _successMessage;
+
+	protected override async Task OnInitializedAsync()
+	{
+		await LoadData();
+	}
+
+	private async Task LoadData()
+	{
+		_services = await GetAllServicesQuery.ExecuteAsync();
+		_employees = await GetAllEmployeesQuery.Execute();
+	}
+
+	/* Søgning på navn og ydelsesnummer */
+	private IEnumerable<ReadServiceDto> FilteredServices =>
+		(string.IsNullOrWhiteSpace(_search)
+			? _services
+			: _services.Where(s =>
+				s.ServiceName.Contains(_search, StringComparison.OrdinalIgnoreCase) ||
+				s.ServiceNumber.ToString().Contains(_search)))
+		.OrderBy(s => s.ServiceNumber);
+
+	/* Medarbejdere der har ydelsen som kompetence */
+	private List<ReadEmployeeDto> EmployeesFor(Guid serviceId) =>
+		_employees.Where(e => e.ServiceIds.Contains(serviceId))
+				  .OrderBy(e => e.FullName)
+				  .ToList();
+
+	private static decimal DayPrice(decimal hourlyRate) => hourlyRate * Duration;
+
+	/* Kopierer den valgte ydelse over i redigeringsformularen */
+	private void SelectService(ReadServiceDto service)
+	{
+		_selectedId = service.ServiceId;
+		_errorMessage = null;
+		_successMessage = null;
+
+		_editDto = new UpdateServiceDto
+		{
+			ServiceId = service.ServiceId,
+			ServiceName = service.ServiceName,
+			StandardHourlyRate = service.StandardHourlyRate,
+			StandardDuration = Duration
+		};
+	}
+
+	private void CancelEdit()
+	{
+		_editDto = null;
+		_selectedId = null;
+	}
+
+	private async Task UpdateService()
+	{
+		if (_editDto is null)
+		{
+			return;
+		}
+
+		try
+		{
+			_errorMessage = null;
+			_successMessage = null;
+			await UpdateServiceUseCase.ExecuteAsync(_editDto);
+			_successMessage = "Ændringerne er gemt.";
+			_editDto = null;
+			_selectedId = null;
+			await LoadData();
+		}
+		catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+		{
+			_errorMessage = ex.UserMessage();
+		}
+	}
+}

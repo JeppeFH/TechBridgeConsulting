@@ -1,3 +1,5 @@
+using Domain.Enums;
+
 namespace Facade.DTO.Customer;
 
 public class ReadCustomerDto
@@ -15,4 +17,7 @@ public class ReadCustomerDto
     public string HouseNumber { get; set; } = string.Empty;
     public string City { get; set; } = string.Empty;
     public string PostalCode { get; set; } = string.Empty;
+
+    public int CompletedBookings { get; set; }
+    public LoyaltyLevelEnum LoyaltyLevel { get; set; }
 }

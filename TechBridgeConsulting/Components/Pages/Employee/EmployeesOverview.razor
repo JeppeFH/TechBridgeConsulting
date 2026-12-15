@@ -75,7 +75,7 @@
                 <i class="bi bi-people-fill"></i> Registrerede medarbejdere
             </div>
 
-            <table class="table employee-table mb-0">
+			<table class="table list-table mb-0">
                 <thead>
                     <tr>
                         <th>Medarbejder</th>
@@ -90,7 +90,7 @@
                         <tr class="@(employee.EmployeeId == _selectedId ? "selected" : "")"
                             @onclick="() => SelectEmployee(employee)">
                             <td>
-                                <div class="employee-cell">
+                                <div class="list-cell">
                                     <span class="avatar">@Initials(employee)</span>
                                     <div>
                                         <div class="name">@employee.FullName</div>
@@ -343,7 +343,7 @@
         }
         catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
         {
-            _errorMessage = ex.Message;
+			_errorMessage = ex.UserMessage();
         }
     }
 

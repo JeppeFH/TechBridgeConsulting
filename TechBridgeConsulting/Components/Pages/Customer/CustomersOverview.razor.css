@@ -1,0 +1,20 @@
+/* Kun kundekartoteket. Farver på stamkundeniveau */
+.loyalty-none {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+
+.loyalty-bronze {
+  background-color: #fde7d3;
+  color: #9a4a12;
+}
+
+.loyalty-silver {
+  background-color: #e2e8f0;
+  color: #334155;
+}
+
+.loyalty-gold {
+  background-color: #fef3c7;
+  color: #92400e;
+}

@@ -1,0 +1,193 @@
+@page "/produkter"
+@rendermode InteractiveServer
+@using Facade.Commands.Product
+@using Facade.Queries.Product
+@using Facade.DTO.Product
+@inject IUpdateProductUseCase UpdateProductUseCase
+@inject IGetAllProductsQuery GetAllProductsQuery
+
+<PageTitle>Produktkatalog</PageTitle>
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1>Produktkatalog</h1>
+        <p>Udviklingsværktøjer, skabeloner og uddannelsesmaterialer, der sælges sammen med bookinger</p>
+    </div>
+    <a href="/opret-nyt-produkt" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Opret nyt produkt
+    </a>
+</div>
+
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(_successMessage))
+{
+    <div class="alert alert-success">@_successMessage</div>
+}
+
+<!-- Søgning -->
+<div class="filter-bar">
+    <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input class="form-control" placeholder="Søg på navn eller produktnummer"
+               @bind="_search" @bind:event="oninput" />
+    </div>
+
+    <span class="result-count">Viser @FilteredProducts.Count() af @_products.Count produkter</span>
+</div>
+
+<div class="row g-4">
+	<!-- Venstre: liste over produkter -->
+    <div class="col-lg-7">
+        <div class="panel">
+            <div class="panel-header">
+                <i class="bi bi-box-seam"></i> Produkter
+            </div>
+
+            <table class="table list-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Produkt</th>
+                        <th class="text-end">Pris</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (ProductDto product in FilteredProducts)
+                    {
+                        <tr class="@(product.ProductId == _selectedId ? "selected" : "")"
+                            @onclick="() => SelectProduct(product)">
+                            <td>
+                                <div class="list-cell">
+                                    <span class="avatar"><i class="bi bi-box-seam"></i></span>
+                                    <div>
+                                        <div class="name">@product.Name</div>
+                                        <div class="sub">Produktnr. @product.ProductNumber</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-end fw-semibold">@product.Price.ToString("N2") kr.</td>
+                        </tr>
+                    }
+
+                    @if (!FilteredProducts.Any())
+                    {
+                        <tr>
+                            <td colspan="2" class="text-center text-muted py-4">Ingen produkter matcher søgningen.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+	<!-- Højre: rediger valgt produkt -->
+    <div class="col-lg-5">
+        @if (_editDto is null)
+        {
+            <div class="panel detail-panel empty">
+                <i class="bi bi-box-seam"></i>
+                <p class="mt-2 mb-0">Vælg et produkt i listen for at redigere det.</p>
+            </div>
+        }
+        else
+        {
+            <div class="panel detail-panel">
+                <div class="detail-label">Rediger produkt</div>
+                <h2 class="mb-3">@_editDto.Name</h2>
+
+                <label class="field-label">Produktnavn</label>
+                <input class="form-control mb-3" @bind="_editDto.Name" />
+
+                <label class="field-label">Pris</label>
+                <div class="input-group mb-1">
+                    <input type="number" min="0" step="0.01" class="form-control" @bind="_editDto.Price" />
+                    <span class="input-group-text">kr.</span>
+                </div>
+                <small class="hint mb-3">Ændringer påvirker ikke produkter, der allerede er på en booking.</small>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" @onclick="UpdateProduct">
+                        <i class="bi bi-check-lg"></i> Gem ændringer
+                    </button>
+                    <button class="btn btn-outline-secondary" @onclick="CancelEdit">Annuller</button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code
+{
+    private List<ProductDto> _products = new List<ProductDto>();
+    private UpdateProductDto? _editDto;
+    private Guid? _selectedId;
+    private string _search = string.Empty;
+    private string? _errorMessage;
+    private string? _successMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProducts();
+    }
+
+    private async Task LoadProducts()
+    {
+        _products = await GetAllProductsQuery.Execute();
+    }
+
+    /* Søgning på navn og produktnummer */
+    private IEnumerable<ProductDto> FilteredProducts =>
+        (string.IsNullOrWhiteSpace(_search)
+            ? _products
+            : _products.Where(p =>
+                p.Name.Contains(_search, StringComparison.OrdinalIgnoreCase) ||
+                p.ProductNumber.ToString().Contains(_search)))
+        .OrderBy(p => p.ProductNumber);
+
+    /* Kopierer det valgte produkt over i redigeringsformularen */
+    private void SelectProduct(ProductDto product)
+    {
+        _selectedId = product.ProductId;
+        _errorMessage = null;
+        _successMessage = null;
+
+        _editDto = new UpdateProductDto
+        {
+            ProductId = product.ProductId,
+            Name = product.Name,
+            Price = product.Price
+        };
+    }
+
+    private void CancelEdit()
+    {
+        _editDto = null;
+        _selectedId = null;
+    }
+
+    private async Task UpdateProduct()
+    {
+        if (_editDto is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _errorMessage = null;
+            _successMessage = null;
+            await UpdateProductUseCase.Execute(_editDto);
+            _successMessage = "Ændringerne er gemt.";
+            _editDto = null;
+            await LoadProducts();
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+        {
+			_errorMessage = ex.UserMessage();
+        }
+    }
+}
