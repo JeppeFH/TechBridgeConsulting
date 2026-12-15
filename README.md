@@ -40,8 +40,8 @@ Centrale arkitekturbeslutninger er dokumenteret som Architecture Decision Record
 
 ### Forudsætninger
 
-- Visual Studio 2026 med arbejdsbelastningen **ASP.NET og webudvikling** (indeholder .NET 10 SDK)
-- **SQL Server Express LocalDB**, som følger med Visual Studio under **Datalagring og -behandling**
+- Visual Studio 2026 med **ASP.NET og webudvikling** (indeholder .NET 10 SDK)
+- **SQL Server Express LocalDB**, som følger med VS under **Datalagring og -behandling**
 
 ### 1. Hent projektet
 Klon repositoriet eller udpak zip-filen, og åbn `TechBridgeConsulting.slnx` i Visual Studio.
@@ -63,4 +63,4 @@ Databasen `TechBridgeConsulting` oprettes nu i `(localdb)\MSSQLLocalDB` ud fra f
 
 Tryk **F5** eller **Ctrl + F5**. Brugergrænsefladen åbner i browseren på startsiden med bookinger.
 
-Databasen er som udgangspunkt tom. En booking kræver en kunde, en ydelse og en medarbejder med den rette kompetence.
+Databasen er som udgangspunkt tom (ingen seeders). En booking kræver en kunde, en ydelse og en medarbejder med den rette kompetence.
