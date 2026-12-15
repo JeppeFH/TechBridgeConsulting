@@ -34,3 +34,33 @@ Løsningen følger Domain-Centric Architecture. Forretningslogikken ligger i cen
 | `UnitTests` | Unit tests af forretningsregler og use cases |
 
 Centrale arkitekturbeslutninger er dokumenteret som Architecture Decision Records i [`Docs/Decisions`](Docs/Decisions).
+
+
+## Kom i gang
+
+### Forudsætninger
+
+- Visual Studio 2026 med arbejdsbelastningen **ASP.NET og webudvikling** (indeholder .NET 10 SDK)
+- **SQL Server Express LocalDB**, som følger med Visual Studio under **Datalagring og -behandling**
+
+### 1. Hent projektet
+Klon repositoriet eller udpak zip-filen, og åbn `TechBridgeConsulting.slnx` i Visual Studio.
+
+### 2. Opret databasen
+1. Byg løsningen (**Ctrl + Shift + B**).
+2. Sæt `TechBridgeConsulting` som startprojekt (højreklik på projektet → **Set as Startup Project**).
+3. Åbn **Tools → NuGet Package Manager → Package Manager Console**.
+4. Vælg `Infrastructure` som **Default project** i dropdown-menuen øverst i konsollen.
+5. Kør:
+
+```powershell
+Update-Database
+```
+
+Databasen `TechBridgeConsulting` oprettes nu i `(localdb)\MSSQLLocalDB` ud fra forbindelsesstrengen i `TechBridgeConsulting/appsettings.json`.
+
+### 3. Start systemet
+
+Tryk **F5** eller **Ctrl + F5**. Brugergrænsefladen åbner i browseren på startsiden med bookinger.
+
+Databasen er som udgangspunkt tom. En booking kræver en kunde, en ydelse og en medarbejder med den rette kompetence.
