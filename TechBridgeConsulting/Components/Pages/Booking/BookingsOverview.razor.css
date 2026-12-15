@@ -1,0 +1,162 @@
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.date-picker {
+  width: auto;
+  min-height: 2.6rem;
+}
+
+/* bokse med nøgletal */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 9rem;
+  padding: 1.1rem 1.25rem;
+  background-color: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(16, 32, 71, 0.05);
+}
+
+.stat-title {
+  display: flex;
+  justify-content: space-between;
+  color: #434655;
+  font-size: 0.9rem;
+}
+
+.stat-value {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #0b1c30;
+  margin: 0.75rem 0;
+}
+
+.stat-foot {
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+/* Filterlinje som et hvidt panel */
+.filter-panel {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.reset-button {
+  color: #64748b;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Bookingtabellen */
+.booking-table td {
+  vertical-align: middle;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.booking-table tbody tr {
+  cursor: default;
+}
+
+.booking-number {
+  font-size: 0.9rem;
+  color: #004ac6;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.booking-table .name {
+  font-weight: 600;
+}
+
+.booking-table .sub {
+  color: #64748b;
+  font-size: 0.78rem;
+  margin-top: 0.15rem;
+}
+
+.font-size, .name {
+  font-size: 0.9rem;
+}
+
+.booking-table .discount {
+  color: #166534;
+}
+
+.booking-table tr.cancelled td {
+  background-color: #f8fafc;
+  color: #94a3b8;
+}
+
+.avatar.small {
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  font-size: 0.7rem;
+}
+
+.text-end.button {
+  padding: 1rem 1rem 1rem 0rem;
+}
+
+/* Farver på status */
+.status-created {
+  background-color: #e5ebff;
+  color: #274170;
+}
+
+.status-confirmed {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-completed {
+  background-color: #dcefe3;
+  color: #006329;
+}
+
+.status-cancelled {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+
+.status-absent {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.table-footer {
+  padding: 0.9rem 1rem;
+  background-color: #eff3ff;
+  color: #434655;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 1200px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-panel {
+    grid-template-columns: 1fr 1fr;
+  }
+}

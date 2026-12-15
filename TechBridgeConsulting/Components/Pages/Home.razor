@@ -1,0 +1,165 @@
+@page "/"
+@using Domain.Enums
+@using Facade.DTO.Booking
+@using Facade.Queries.Booking
+@using Facade.DTO.Customer
+@using Facade.Queries.Customer
+@using Facade.DTO.Service
+@using Facade.Queries.Service
+@using Facade.Queries.Campaign
+@using System.Globalization
+@inject IGetAllBookingsQuery GetAllBookingsQuery
+@inject IGetAllCustomersQuery GetAllCustomersQuery
+@inject IGetAllServicesQuery GetAllServicesQuery
+@inject IGetAllCampaignsQuery GetAllCampaignsQuery
+
+<PageTitle>TechBridge Consulting</PageTitle>
+
+@* Hero *@
+<section class="hero">
+	<img src="images/hero.svg" alt="" class="hero-pattern" />
+
+	<p class="hero-eyebrow">TechBridge Consulting</p>
+	<h1>Velkommen til TechBridge</h1>
+	<p class="hero-text">Planlæg konsulentopgaver, beregn bookingpriser og hold styr på kunder og kampagner ét sted.</p>
+
+	<div class="hero-actions">
+		<a href="/opret-ny-booking" class="btn hero-primary">
+			<i class="bi bi-plus-lg"></i> Opret ny booking
+		</a>
+		<a href="/bookinger" class="btn hero-secondary">
+			Gå til bookinger <i class="bi bi-arrow-right"></i>
+		</a>
+	</div>
+</section>
+
+@* Tre nøgletal *@
+<div class="metric-grid">
+	<div class="metric">
+		<span>Kommende bookinger</span>
+		<strong>@_upcoming.Count</strong>
+	</div>
+	<div class="metric">
+		<span>Registrerede kunder</span>
+		<strong>@_customers.Count</strong>
+	</div>
+	<div class="metric">
+		<span>Aktive kampagner</span>
+		<strong>@_activeCampaigns</strong>
+	</div>
+</div>
+
+@* Genveje *@
+<section class="mb-4">
+	<h2 class="home-heading">Genveje</h2>
+
+	<div class="shortcut-grid">
+		@foreach (Shortcut shortcut in Shortcuts)
+		{
+			<a href="@shortcut.Href" class="shortcut">
+				<span class="shortcut-icon"><i class="bi @shortcut.Icon"></i></span>
+				<span class="shortcut-text">
+					<span class="shortcut-title">@shortcut.Title</span>
+					<span class="shortcut-description">@shortcut.Description</span>
+				</span>
+				<i class="bi bi-arrow-right shortcut-arrow"></i>
+			</a>
+		}
+	</div>
+</section>
+
+<div class="home-bottom">
+	@* Næste bookinger *@
+	<section class="home-card">
+		<h2 class="home-heading">Næste bookinger</h2>
+
+		@if (_upcoming.Count == 0)
+		{
+			<p class="home-muted">Der er ingen kommende bookinger. I bookingoversigten kan du vælge en tidligere måned og se bookinghistorikken.</p>
+		}
+		else
+		{
+			<ul class="next-list">
+				@foreach (ReadBookingDto booking in _upcoming.Take(3))
+				{
+					<li>
+						<a href="/rediger-booking/@booking.BookingId" class="next-item">
+							<span>
+								<span class="next-customer">@CustomerName(booking.CustomerId)</span>
+								<span class="home-muted">@FirstServiceName(booking) · #@booking.BookingNumber</span>
+							</span>
+							<span class="next-meta">
+								@booking.Date.ToString("d. MMM yyyy", Danish)
+								<span class="badge-status @(booking.BookingStatus == BookingStatusEnum.Confirmed ? "status-confirmed" : "status-created")">
+									@(booking.BookingStatus == BookingStatusEnum.Confirmed ? "Bekræftet" : "Oprettet")
+								</span>
+							</span>
+						</a>
+					</li>
+				}
+			</ul>
+		}
+
+		<a href="/bookinger" class="btn btn-secondary-soft">Åbn bookingoversigten</a>
+	</section>
+
+	@* Prisregler *@
+	<section class="home-card rules">
+		<h2 class="home-heading">Sådan beregnes prisen</h2>
+		<ul>
+			<li>En bookingdag er på 7,5 timer × ydelsens timepris.</li>
+			<li>Prisen ganges med konsulentens erfaringsfaktor: Junior 0,85, Konsulent 1,00, Senior 1,20 og Chefkonsulent 1,40. Freelancere har en fast faktor på 1,25.</li>
+			<li>Den højeste af stamkunderabatten og den gældende kampagnerabat bruges. Rabatterne lægges ikke sammen.</li>
+			<li>Ved on-site lægges et rejsegebyr på 1.500 kr. til. Alle priser er ekskl. moms.</li>
+		</ul>
+	</section>
+</div>
+
+@code
+{
+	private static readonly CultureInfo Danish = new CultureInfo("da-DK");
+
+	private record Shortcut(string Title, string Description, string Icon, string Href);
+
+	private static readonly List<Shortcut> Shortcuts = new List<Shortcut>
+{
+	new Shortcut("Bookinger", "Se bookinger, status og bookingværdi pr. måned.", "bi-grid-1x2", "/bookinger"),
+	new Shortcut("Kunder", "Find virksomheder, kundenoter og stamkundeniveauer.", "bi-building", "/kundekartotek"),
+	new Shortcut("Kampagner", "Administrér kampagneperioder og rabatsatser.", "bi-megaphone", "/kampagnestyring"),
+	new Shortcut("Konsulenter", "Se medarbejdere, erfaringsniveau og kompetencer.", "bi-person-vcard", "/medarbejderkartotek"),
+	new Shortcut("Ydelser", "Konsulentydelser med timepris og fast dagsvarighed.", "bi-laptop", "/ydelser"),
+	new Shortcut("Produkter", "Værktøjer og materialer, der sælges med bookinger.", "bi-box-seam", "/produkter")
+};
+
+	private List<ReadBookingDto> _upcoming = new List<ReadBookingDto>();
+	private List<ReadCustomerDto> _customers = new List<ReadCustomerDto>();
+	private List<ReadServiceDto> _services = new List<ReadServiceDto>();
+	private int _activeCampaigns;
+
+	protected override async Task OnInitializedAsync()
+	{
+		DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+
+		List<ReadBookingDto> bookings = await GetAllBookingsQuery.Execute();
+		_customers = await GetAllCustomersQuery.Execute();
+		_services = await GetAllServicesQuery.ExecuteAsync();
+		_activeCampaigns = (await GetAllCampaignsQuery.ExecuteAsync())
+			.Count(c => c.StartDate <= today && c.EndDate >= today);
+
+		/* Kommende bookinger, som stadig er i gang, sorteret efter dato */
+		_upcoming = bookings
+			.Where(b => b.Date >= today)
+			.Where(b => b.BookingStatus == BookingStatusEnum.Created || b.BookingStatus == BookingStatusEnum.Confirmed)
+			.OrderBy(b => b.Date)
+			.ToList();
+	}
+
+	private string CustomerName(Guid customerId) =>
+		_customers.FirstOrDefault(c => c.CustomerId == customerId)?.CompanyName ?? "Ukendt kunde";
+
+	private string FirstServiceName(ReadBookingDto booking)
+	{
+		ReadBookingLineDto? line = booking.BookingLines.FirstOrDefault();
+		return _services.FirstOrDefault(s => s.ServiceId == line?.ServiceId)?.ServiceName ?? "Ingen ydelse";
+	}
+}

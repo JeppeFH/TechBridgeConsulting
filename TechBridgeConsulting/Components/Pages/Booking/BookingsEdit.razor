@@ -1,0 +1,518 @@
+@page "/rediger-booking/{BookingId:guid}"
+@rendermode InteractiveServer
+@using System.Globalization
+@using Domain.Enums
+@using Facade.DTO.Booking
+@using Facade.Commands.Booking
+@using Facade.Queries.Booking
+@using Facade.DTO.Customer
+@using Facade.Queries.Customer
+@using Facade.DTO.Service
+@using Facade.Queries.Service
+@using Facade.DTO.Employee
+@using Facade.Queries.Employee
+@using Facade.DTO.Product
+@using Facade.Queries.Product
+@inject IGetBookingByIdQuery GetBookingByIdQuery
+@inject IGetAllBookingsQuery GetAllBookingsQuery
+@inject IUpdateBookingUseCase UpdateBookingUseCase
+@inject IGetAllCustomersQuery GetAllCustomersQuery
+@inject IGetAllServicesQuery GetAllServicesQuery
+@inject IGetAllEmployeesQuery GetAllEmployeesQuery
+@inject IGetAllProductsQuery GetAllProductsQuery
+@inject NavigationManager NavigationManager
+
+<PageTitle>Rediger booking</PageTitle>
+
+@if (_loading)
+{
+	<p class="text-muted">Henter booking...</p>
+}
+else if (_booking is null)
+{
+	<div class="panel detail-panel empty">
+		<i class="bi bi-calendar-x"></i>
+		<p class="mt-2 mb-3">Bookingen findes ikke.</p>
+		<a href="/bookinger" class="btn btn-outline-secondary">Tilbage til bookinger</a>
+	</div>
+}
+else
+{
+	@* Overskrift *@
+	<div class="page-header">
+		<div>
+			<h1>Rediger booking #@_booking.BookingNumber</h1>
+			<p>@(Customer?.CompanyName ?? "Ukendt kunde") · @_booking.Date.ToString("dddd d. MMMM yyyy", Danish)</p>
+		</div>
+		<a href="/bookinger" class="btn btn-outline-secondary">
+			<i class="bi bi-arrow-left"></i> Tilbage til bookinger
+		</a>
+	</div>
+
+	@if (!string.IsNullOrEmpty(_errorMessage))
+	{
+		<div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill"></i> @_errorMessage</div>
+	}
+
+	<div class="row g-4">
+
+		<!-- Venstre: redigering -->
+		<div class="col-lg-8">
+
+			<!-- Bookingoplysninger -->
+			<div class="panel mb-4">
+				<div class="panel-header"><i class="bi bi-calendar-event"></i> Bookingoplysninger</div>
+				<div class="panel-body">
+					<div class="row g-3">
+						<div class="col-md-6">
+							<label class="field-label">Udførelsesdato</label>
+							<input type="date" class="form-control" @bind="_updateDto.Date" @bind:after="MarkChanged" />
+						</div>
+						<div class="col-md-6">
+							<label class="field-label">Udførelsessted</label>
+							<div class="form-check form-switch onsite-switch">
+								<input id="onsite" type="checkbox" class="form-check-input" role="switch"
+									   @bind="_updateDto.OnSite" @bind:after="MarkChanged" />
+								<label for="onsite" class="form-check-label">On-site (+ rejsegebyr)</label>
+							</div>
+						</div>
+						<div class="col-12">
+							<label class="field-label">Status</label>
+							<div class="status-picker">
+								@foreach (BookingStatusEnum status in Enum.GetValues<BookingStatusEnum>())
+								{
+									<button type="button"
+											class="status-option @StatusCss(status) @(_updateDto.BookingStatus == status ? "active" : "")"
+											@onclick="() => SetStatus(status)">
+										@StatusText(status)
+									</button>
+								}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Ydelser og konsulenter -->
+			<div class="panel mb-4">
+				<div class="panel-header"><i class="bi bi-person-workspace"></i> Ydelser og konsulenter</div>
+				<div class="panel-body">
+
+					@for (int index = 0; index < _updateDto.BookingLines.Count; index++)
+					{
+						UpdateBookingLineDto line = _updateDto.BookingLines[index];
+						int number = index + 1;
+
+						<div class="line-card" @key="line">
+							<div class="line-header">
+								<strong>
+									Ydelse @number
+									@if (line.BookingLineId is null)
+									{
+										<span class="badge-type ms-1">Ny</span>
+									}
+								</strong>
+								@if (_updateDto.BookingLines.Count > 1)
+								{
+									<button class="btn btn-sm btn-link text-danger" @onclick="() => RemoveBookingLine(line)">
+										<i class="bi bi-trash"></i> Fjern
+									</button>
+								}
+							</div>
+
+							<label class="field-label">Ydelse</label>
+							<select class="form-select mb-3" @bind="line.ServiceId" @bind:after="() => OnServiceChanged(line)">
+								<option value="@Guid.Empty">Vælg ydelse</option>
+								@foreach (ReadServiceDto s in _services.OrderBy(s => s.ServiceName))
+								{
+									<option value="@s.ServiceId">@s.ServiceName</option>
+								}
+							</select>
+
+							@if (line.ServiceId != Guid.Empty)
+							{
+								@foreach (ReadEmployeeDto employee in QualifiedEmployees(line.ServiceId))
+								{
+									bool selected = line.EmployeeId == employee.EmployeeId;
+									bool busy = IsBusy(employee.EmployeeId);
+									bool usedElsewhere = IsUsedOnOtherLine(employee.EmployeeId, line);
+									bool locked = !selected && (busy || usedElsewhere);
+									bool conflict = selected && busy;
+
+									<button type="button"
+											class="consultant-card @(selected ? "selected" : "") @(locked ? "locked" : "") @(conflict ? "conflict" : "")"
+											disabled="@locked"
+											@onclick="() => SelectEmployee(line, employee.EmployeeId)">
+										<span class="avatar">@Initials(employee.FullName)</span>
+										<span class="consultant-text">
+											<span class="consultant-name">@employee.FullName</span>
+											<span class="sub">@EmployeeRole(employee)</span>
+										</span>
+										<span class="badge-status @(conflict ? "status-conflict" : locked ? "status-busy" : "status-free")">
+											@(conflict ? "Optaget på den nye dato · vælg en anden"
+												: busy ? "Optaget på denne dato"
+												: usedElsewhere ? "Valgt på en anden linje"
+												: selected ? "Valgt"
+												: "Ledig")
+										</span>
+									</button>
+								}
+							}
+						</div>
+					}
+
+					<button class="btn btn-outline-primary btn-sm" @onclick="AddBookingLine">
+						<i class="bi bi-plus-lg"></i> Tilføj ydelse
+					</button>
+				</div>
+			</div>
+
+			<!-- Produkter -->
+			<div class="panel">
+				<div class="panel-header"><i class="bi bi-box-seam"></i> Produkter</div>
+				<div class="panel-body">
+
+					@if (_updateDto.ProductLines.Count == 0)
+					{
+						<p class="text-muted small">Der er ingen produkter på bookingen.</p>
+					}
+
+					@foreach (UpdateProductLineDto line in _updateDto.ProductLines)
+					{
+						bool existing = line.ProductLineId is not null;
+
+						<div class="row g-2 align-items-end mb-2" @key="line">
+							<div class="col-md-7">
+								<label class="field-label">Produkt</label>
+								<select class="form-select" @bind="line.ProductId" @bind:after="MarkChanged" disabled="@existing">
+									<option value="@Guid.Empty">Vælg produkt</option>
+									@foreach (ProductDto product in _products.OrderBy(p => p.Name))
+									{
+										<option value="@product.ProductId">@product.Name · @product.Price.ToString("N2", Danish) kr.</option>
+									}
+								</select>
+							</div>
+							<div class="col-md-3">
+								<label class="field-label">Antal</label>
+								<input type="number" min="1" step="1" class="form-control"
+									   @bind="line.Quantity" @bind:after="MarkChanged" />
+							</div>
+							<div class="col-md-2">
+								<button class="btn btn-outline-danger w-100" @onclick="() => RemoveProductLine(line)">
+									<i class="bi bi-trash"></i>
+								</button>
+							</div>
+						</div>
+					}
+
+					<small class="hint mb-2"><i class="bi bi-info-circle"></i> Et produkt på en eksisterende linje kan ikke skiftes. Fjern linjen og tilføj en ny i stedet.</small>
+
+					<button class="btn btn-outline-primary btn-sm" @onclick="AddProductLine">
+						<i class="bi bi-plus-lg"></i> Tilføj produkt
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Højre: opsummering -->
+		<div class="col-lg-4">
+			<div class="panel summary">
+
+				<!-- Kunde -->
+				<div class="summary-section">
+					<div class="detail-label">Kunde</div>
+					<div class="list-cell mt-2">
+						<span class="avatar">@Initials(Customer?.CompanyName ?? "?")</span>
+						<div>
+							<div class="name">@(Customer?.CompanyName ?? "Ukendt kunde")</div>
+							<div class="sub">CVR: @(Customer?.CvrNumber ?? "-")</div>
+						</div>
+					</div>
+					@if (Customer is not null)
+					{
+						<span class="badge-level @LevelCss(Customer.LoyaltyLevel) mt-2">@LevelText(Customer.LoyaltyLevel)</span>
+					}
+				</div>
+
+				<!-- Gemt pris -->
+				<div class="summary-section">
+					<div class="detail-label">Gemt prisopgørelse</div>
+
+					@foreach (ReadBookingLineDto line in _booking.BookingLines)
+					{
+						<div class="price-row">
+							<div>
+								<span>@ServiceName(line.ServiceId)</span>
+								<span class="sub d-block">@EmployeeName(line.EmployeeId) · @line.HourlyRate.ToString("N2", Danish) kr./t</span>
+							</div>
+							<span>@line.LineAmount.ToString("N2", Danish) kr.</span>
+						</div>
+					}
+
+					@if (_booking.DiscountAmount > 0)
+					{
+						<div class="price-row discount">
+							<span>@_booking.DiscountDescription</span>
+							<span>-@_booking.DiscountAmount.ToString("N2", Danish) kr.</span>
+						</div>
+					}
+
+					@if (_booking.ProductSum > 0)
+					{
+						<div class="price-row">
+							<span>Produkter</span>
+							<span>@_booking.ProductSum.ToString("N2", Danish) kr.</span>
+						</div>
+					}
+
+					@if (_booking.TravelFee > 0)
+					{
+						<div class="price-row">
+							<span>Rejsegebyr</span>
+							<span>@_booking.TravelFee.ToString("N2", Danish) kr.</span>
+						</div>
+					}
+
+					<div class="total-row">
+						<span>Total ekskl. moms</span>
+						<strong>@_booking.TotalSum.ToString("N2", Danish) kr.</strong>
+					</div>
+				</div>
+
+				@if (_hasChanges)
+				{
+					<div class="unsaved">
+						<i class="bi bi-exclamation-circle"></i>
+						<span>Du har ændringer, der ikke er gemt. Prisen og rabatten beregnes igen, når du gemmer.</span>
+					</div>
+				}
+				<!-- Knapper -->
+				<div class="summary-actions">
+					<button class="btn btn-primary w-100" @onclick="SaveBooking" disabled="@_isSaving">
+						<i class="bi bi-check-lg"></i> @(_isSaving ? "Gemmer..." : "Gem ændringer")
+					</button>
+					<a href="/bookinger" class="btn btn-outline-secondary w-100">Annuller</a>
+				</div>
+			</div>
+		</div>
+	</div>
+}
+
+@code
+{
+	[Parameter]
+	public Guid BookingId { get; set; }
+
+	private static readonly CultureInfo Danish = new CultureInfo("da-DK");
+
+	private ReadBookingDto? _booking;
+	private UpdateBookingDto _updateDto = new UpdateBookingDto();
+
+	private List<ReadBookingDto> _bookings = new List<ReadBookingDto>();
+	private List<ReadCustomerDto> _customers = new List<ReadCustomerDto>();
+	private List<ReadServiceDto> _services = new List<ReadServiceDto>();
+	private List<ReadEmployeeDto> _employees = new List<ReadEmployeeDto>();
+	private List<ProductDto> _products = new List<ProductDto>();
+
+	private bool _loading = true;
+	private bool _hasChanges;
+	private bool _isSaving;
+	private string? _errorMessage;
+
+	protected override async Task OnInitializedAsync()
+	{
+		_booking = await GetBookingByIdQuery.Execute(BookingId);
+		_bookings = await GetAllBookingsQuery.Execute();
+		_customers = await GetAllCustomersQuery.Execute();
+		_services = await GetAllServicesQuery.ExecuteAsync();
+		_employees = await GetAllEmployeesQuery.Execute();
+		_products = await GetAllProductsQuery.Execute();
+
+		if (_booking is not null)
+		{
+			_updateDto = ToUpdateDto(_booking);
+		}
+
+		_loading = false;
+	}
+
+	/* Kopierer den gemte booking over i redigeringsformularen */
+	private static UpdateBookingDto ToUpdateDto(ReadBookingDto booking) => new UpdateBookingDto
+	{
+		BookingId = booking.BookingId,
+		Date = booking.Date,
+		BookingStatus = booking.BookingStatus,
+		OnSite = booking.OnSite,
+		BookingLines = booking.BookingLines.Select(l => new UpdateBookingLineDto
+		{
+			BookingLineId = l.BookingLineId,
+			ServiceId = l.ServiceId,
+			EmployeeId = l.EmployeeId,
+			HourlyRate = l.HourlyRate
+		}).ToList(),
+		ProductLines = booking.ProductLines.Select(p => new UpdateProductLineDto
+		{
+			ProductLineId = p.ProductLineId,
+			ProductId = p.ProductId,
+			Quantity = p.Quantity
+		}).ToList()
+	};
+
+	private ReadCustomerDto? Customer =>
+		_booking is null ? null : _customers.FirstOrDefault(c => c.CustomerId == _booking.CustomerId);
+
+	private void MarkChanged() => _hasChanges = true;
+
+	private void SetStatus(BookingStatusEnum status)
+	{
+		_updateDto.BookingStatus = status;
+		MarkChanged();
+	}
+
+	/* Konsulenter */
+
+	private List<ReadEmployeeDto> QualifiedEmployees(Guid serviceId) =>
+		_employees.Where(e => e.ServiceIds.Contains(serviceId)).OrderBy(e => e.FullName).ToList();
+
+	private bool IsBusy(Guid employeeId) =>
+		_updateDto.BookingStatus != BookingStatusEnum.Cancelled &&
+		_bookings.Any(b => b.BookingId != BookingId
+						&& b.Date == _updateDto.Date
+						&& b.BookingStatus != BookingStatusEnum.Cancelled
+						&& b.BookingStatus != BookingStatusEnum.Absent
+						&& b.BookingLines.Any(l => l.EmployeeId == employeeId));
+
+	private bool IsUsedOnOtherLine(Guid employeeId, UpdateBookingLineDto current) =>
+		_updateDto.BookingLines.Any(l => l != current && l.EmployeeId == employeeId);
+
+	private void SelectEmployee(UpdateBookingLineDto line, Guid employeeId)
+	{
+		line.EmployeeId = employeeId;
+		MarkChanged();
+	}
+
+	private void OnServiceChanged(UpdateBookingLineDto line)
+	{
+		line.EmployeeId = Guid.Empty;
+		MarkChanged();
+	}
+
+	/* Linjer */
+	private void AddBookingLine()
+	{
+		_updateDto.BookingLines.Add(new UpdateBookingLineDto());
+		MarkChanged();
+	}
+
+	private void RemoveBookingLine(UpdateBookingLineDto line)
+	{
+		_updateDto.BookingLines.Remove(line);
+		MarkChanged();
+	}
+
+	private void AddProductLine()
+	{
+		_updateDto.ProductLines.Add(new UpdateProductLineDto { Quantity = 1 });
+		MarkChanged();
+	}
+
+	private void RemoveProductLine(UpdateProductLineDto line)
+	{
+		_updateDto.ProductLines.Remove(line);
+		MarkChanged();
+	}
+
+	/* Gem */
+	private async Task SaveBooking()
+	{
+		if (_isSaving)
+		{
+			return;
+		}
+
+		_errorMessage = null;
+
+		if (_updateDto.BookingLines.Any(l => l.ServiceId == Guid.Empty || l.EmployeeId == Guid.Empty))
+		{
+			_errorMessage = "Vælg ydelse og konsulent på alle linjer, eller fjern den tomme linje.";
+			return;
+		}
+
+		if (_updateDto.ProductLines.Any(p => p.ProductId == Guid.Empty))
+		{
+			_errorMessage = "Vælg et produkt på alle produktlinjer, eller fjern den tomme linje.";
+			return;
+		}
+
+		try
+		{
+			_isSaving = true;
+			await UpdateBookingUseCase.Execute(_updateDto);
+			NavigationManager.NavigateTo("/bookinger");
+		}
+		catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+		{
+			_errorMessage = ex.UserMessage();
+		}
+		finally
+		{
+			_isSaving = false;
+		}
+	}
+
+	/* Visning */
+	private string ServiceName(Guid serviceId) =>
+		_services.FirstOrDefault(s => s.ServiceId == serviceId)?.ServiceName ?? "Ukendt ydelse";
+
+	private string EmployeeName(Guid employeeId) =>
+		_employees.FirstOrDefault(e => e.EmployeeId == employeeId)?.FullName ?? "Ukendt konsulent";
+
+	private static string Initials(string name) =>
+		string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0])).ToUpper();
+
+	private static string EmployeeRole(ReadEmployeeDto employee) =>
+		employee.IsFreelancer ? "Freelancer · faktor 1,25" : employee.ExperienceLevel switch
+		{
+			ExperienceLevel.Junior => "Junior",
+			ExperienceLevel.Consultant => "Konsulent",
+			ExperienceLevel.Senior => "Senior",
+			ExperienceLevel.ChiefConsultant => "Chefkonsulent",
+			_ => string.Empty
+		};
+
+	private static string StatusText(BookingStatusEnum status) => status switch
+	{
+		BookingStatusEnum.Created => "Oprettet",
+		BookingStatusEnum.Confirmed => "Bekræftet",
+		BookingStatusEnum.Completed => "Gennemført",
+		BookingStatusEnum.Cancelled => "Aflyst",
+		BookingStatusEnum.Absent => "Udeblevet",
+		_ => "Ukendt"
+	};
+
+	private static string StatusCss(BookingStatusEnum status) => status switch
+	{
+		BookingStatusEnum.Created => "status-created",
+		BookingStatusEnum.Confirmed => "status-confirmed",
+		BookingStatusEnum.Completed => "status-completed",
+		BookingStatusEnum.Cancelled => "status-cancelled",
+		BookingStatusEnum.Absent => "status-absent",
+		_ => string.Empty
+	};
+
+	private static string LevelText(LoyaltyLevelEnum level) => level switch
+	{
+		LoyaltyLevelEnum.Bronze => "Bronze-kunde",
+		LoyaltyLevelEnum.Silver => "Sølv-kunde",
+		LoyaltyLevelEnum.Gold => "Guld-kunde",
+		_ => "Intet stamkundeniveau"
+	};
+
+	private static string LevelCss(LoyaltyLevelEnum level) => level switch
+	{
+		LoyaltyLevelEnum.Bronze => "loyalty-bronze",
+		LoyaltyLevelEnum.Silver => "loyalty-silver",
+		LoyaltyLevelEnum.Gold => "loyalty-gold",
+		_ => "loyalty-none"
+	};
+}

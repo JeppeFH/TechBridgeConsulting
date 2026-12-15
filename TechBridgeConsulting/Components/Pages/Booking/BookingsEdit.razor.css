@@ -1,0 +1,225 @@
+.sub {
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+/* Bookingoplysninger */
+.onsite-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.4rem;
+}
+
+.status-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.status-option {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+  .status-option:hover {
+    opacity: 0.85;
+  }
+
+  .status-option.active {
+    opacity: 1;
+    border-color: currentColor;
+    box-shadow: 0 0 0 1px currentColor;
+  }
+
+.status-created {
+  background-color: #e5ebff;
+  color: #274170;
+}
+
+.status-confirmed {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-completed {
+  background-color: #dcefe3;
+  color: #006329;
+}
+
+.status-cancelled {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+
+.status-absent {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Ydelser og konsulenter */
+.line-card {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid #e1e9f7;
+  border-radius: 10px;
+  background-color: #fbfcff;
+}
+
+.line-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.consultant-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 4rem;
+  margin-bottom: 0.5rem;
+  padding: 0.7rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background-color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+}
+
+  .consultant-card:hover:not(.locked) {
+    border-color: #93b4f5;
+  }
+
+  .consultant-card.selected {
+    border-color: #2563eb;
+    background-color: #eff6ff;
+    box-shadow: 0 0 0 1px #2563eb;
+  }
+
+  .consultant-card.conflict {
+    border-color: #dc2626;
+    background-color: #fef2f2;
+    box-shadow: 0 0 0 1px #dc2626;
+  }
+
+  .consultant-card.locked {
+    background-color: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+  }
+
+.consultant-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.consultant-name {
+  display: block;
+  font-weight: 600;
+}
+
+.status-free {
+  background-color: #dcefe3;
+  color: #006329;
+}
+
+.status-busy {
+  background-color: #e2e8f0;
+  color: #475569;
+}
+
+.status-conflict {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Opsummering */
+.summary {
+  position: sticky;
+  top: 1rem;
+}
+
+.summary-section {
+  padding: 1.25rem;
+  border-bottom: 1px solid #eef2fb;
+}
+
+.summary .name {
+  font-weight: 600;
+}
+
+.loyalty-none {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+
+.loyalty-bronze {
+  background-color: #fde7d3;
+  color: #9a4a12;
+}
+
+.loyalty-silver {
+  background-color: #e2e8f0;
+  color: #334155;
+}
+
+.loyalty-gold {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.price-row,
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.price-row {
+  padding: 0.5rem 0;
+}
+
+  .price-row.discount {
+    color: #166534;
+    font-weight: 500;
+  }
+
+.total-row {
+  align-items: baseline;
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #dbeafe;
+  font-weight: 600;
+}
+
+  .total-row strong {
+    color: #004ac6;
+    font-size: 1.4rem;
+  }
+
+.unsaved {
+  display: flex;
+  gap: 0.6rem;
+  margin: 1rem 1.25rem 0;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background-color: #fff7ed;
+  color: #9a3412;
+  font-size: 0.85rem;
+}
+
+.summary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+}

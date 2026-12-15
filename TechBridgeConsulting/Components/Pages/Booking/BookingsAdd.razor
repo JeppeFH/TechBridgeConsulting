@@ -1,0 +1,521 @@
+@page "/opret-ny-booking"
+@rendermode InteractiveServer
+@using System.Globalization
+@using Domain.Enums
+@using Facade.DTO.Booking
+@using Facade.Commands.Booking
+@using Facade.Queries.Booking
+@using Facade.DTO.Customer
+@using Facade.Queries.Customer
+@using Facade.DTO.Service
+@using Facade.Queries.Service
+@using Facade.DTO.Employee
+@using Facade.Queries.Employee
+@using Facade.DTO.Product
+@using Facade.Queries.Product
+@inject ICreateBookingUseCase CreateBookingUseCase
+@inject IGetBookingPricePreviewQuery GetBookingPricePreviewQuery
+@inject IGetAllBookingsQuery GetAllBookingsQuery
+@inject IGetAllCustomersQuery GetAllCustomersQuery
+@inject IGetAllServicesQuery GetAllServicesQuery
+@inject IGetAllEmployeesQuery GetAllEmployeesQuery
+@inject IGetAllProductsQuery GetAllProductsQuery
+@inject NavigationManager NavigationManager
+
+<PageTitle>Opret ny booking</PageTitle>
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1>Opret ny konsulentbooking</h1>
+        <p>Vælg kunde, ydelser og konsulenter. Prisen og den bedste rabat beregnes automatisk.</p>
+    </div>
+    <a href="/bookinger" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Tilbage til bookinger
+    </a>
+</div>
+
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill"></i> @_errorMessage</div>
+}
+
+<section class="panel booking-container">
+
+	<!-- Trinoversigt -->
+    <div class="stepper">
+        @for (int i = 0; i < StepNames.Length; i++)
+        {
+            int step = i;
+            <div class="step @(StepDone(step) ? "done" : "")">
+                <span class="step-number">
+                    @if (StepDone(step)) { <i class="bi bi-check-lg"></i> } else { @(step + 1) }
+                </span>
+                Trin @(step + 1): @StepNames[step]
+            </div>
+        }
+    </div>
+
+    <div class="container-body">
+
+		<!-- Trin 1: Kunde og dato -->
+        <div class="booking-step">
+            <p class="step-label">Trin 1 · Kunde og dato</p>
+
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <label class="field-label">Kunde <span class="required">*</span></label>
+                    <select class="form-select" @bind="_createDto.CustomerId" @bind:after="RefreshPreview">
+                        <option value="@Guid.Empty">Vælg kunde</option>
+                        @foreach (ReadCustomerDto customer in _customers.OrderBy(c => c.CompanyName))
+                        {
+                            <option value="@customer.CustomerId">@customer.CompanyName · CVR @customer.CvrNumber</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-lg-3 col-sm-6">
+                    <label class="field-label">Udførelsesdato <span class="required">*</span></label>
+                    <input type="date" class="form-control" min="@Today.ToString("yyyy-MM-dd")"
+                           @bind="_createDto.Date" @bind:after="OnDateChanged" />
+                </div>
+                <div class="col-lg-3 col-sm-6">
+                    <label class="field-label">Udførelsessted</label>
+                    <div class="form-check form-switch onsite-switch">
+                        <input id="onsite" type="checkbox" class="form-check-input" role="switch"
+                               @bind="_createDto.OnSite" @bind:after="RefreshPreview" />
+                        <label for="onsite" class="form-check-label">On-site (+ rejsegebyr)</label>
+                    </div>
+                </div>
+            </div>
+
+            @if (SelectedCustomer is not null)
+            {
+                <div class="info-box mt-3">
+                    <div>
+                        <h3>@SelectedCustomer.CompanyName</h3>
+                        <p class="sub">CVR: @SelectedCustomer.CvrNumber · @SelectedCustomer.ContactPerson</p>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge-level @LevelCss(SelectedCustomer.LoyaltyLevel)">@LevelText(SelectedCustomer.LoyaltyLevel)</span>
+                        <p class="sub mt-1">@SelectedCustomer.CompletedBookings gennemførte bookinger</p>
+                    </div>
+                </div>
+            }
+        </div>
+
+		<!-- Trin 2: Ydelser og konsulenter -->
+        <div class="container-step">
+            <p class="step-label">Trin 2 · Ydelser og konsulenter</p>
+
+            <div class="spec-box mb-3">
+                <i class="bi bi-clock-history"></i>
+                <span>Alle bookinger er låst til en standardiseret arbejdsdag på <strong>7,5 timer</strong>. Optagede konsulenter kan ikke vælges, og freelancere har et tillæg på 25 %.</span>
+            </div>
+
+            @for (int index = 0; index < _createDto.BookingLines.Count; index++)
+            {
+                CreateBookingLineDto line = _createDto.BookingLines[index];
+                ReadServiceDto? service = _services.FirstOrDefault(s => s.ServiceId == line.ServiceId);
+                int number = index + 1;
+
+                <div class="line-card" @key="line">
+                    <div class="line-header">
+                        <strong>Ydelse @number</strong>
+                        @if (_createDto.BookingLines.Count > 1)
+                        {
+                            <button class="btn btn-sm btn-link text-danger" @onclick="() => RemoveBookingLine(line)">
+                                <i class="bi bi-trash"></i> Fjern
+                            </button>
+                        }
+                    </div>
+
+                    <div class="row g-3 align-items-end mb-3">
+                        <div class="col-lg-6">
+                            <label class="field-label">Ydelse <span class="required">*</span></label>
+                            <select class="form-select" @bind="line.ServiceId" @bind:after="() => OnServiceChanged(line)">
+                                <option value="@Guid.Empty">Vælg ydelse</option>
+                                @foreach (ReadServiceDto s in _services.OrderBy(s => s.ServiceName))
+                                {
+                                    <option value="@s.ServiceId">@s.ServiceName</option>
+                                }
+                            </select>
+                        </div>
+                        @if (service is not null)
+                        {
+                            <div class="col-lg-6">
+                                <div class="rate-box">
+                                    <div>
+                                        <span class="sub">Standard timepris</span>
+                                        <strong class="text-primary">@service.StandardHourlyRate.ToString("N2", Danish) kr./t</strong>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="sub">Fast dagsbasis</span>
+                                        <strong>@((service.StandardHourlyRate * service.StandardDuration).ToString("N2", Danish)) kr.</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (service is not null)
+                    {
+                        List<ReadEmployeeDto> qualified = QualifiedEmployees(line.ServiceId);
+
+                        @if (qualified.Count == 0)
+                        {
+                            <p class="text-muted small mb-0">Ingen medarbejdere har denne ydelse som kompetence.</p>
+                        }
+
+                        @foreach (ReadEmployeeDto employee in qualified)
+                        {
+                            bool busy = IsBusy(employee.EmployeeId);
+                            bool usedElsewhere = IsUsedOnOtherLine(employee.EmployeeId, line);
+                            bool locked = busy || usedElsewhere;
+                            bool selected = line.EmployeeId == employee.EmployeeId;
+
+                            <button type="button"
+                                    class="consultant-card @(selected ? "selected" : "") @(locked ? "locked" : "")"
+                                    disabled="@locked"
+                                    @onclick="() => SelectEmployee(line, employee.EmployeeId)">
+                                <span class="avatar">@Initials(employee.FullName)</span>
+                                <span class="consultant-text">
+                                    <span class="consultant-name">@employee.FullName</span>
+                                    <span class="sub">@EmployeeRole(employee)</span>
+                                </span>
+                                <span class="badge-status @(locked ? "status-busy" : "status-free")">
+                                    @(busy ? "Optaget på denne dato"
+                                        : usedElsewhere ? "Valgt på en anden linje"
+                                        : employee.IsFreelancer ? "Ledig · freelancetillæg (+25 %)"
+                                        : "Ledig på valgte dato")
+                                </span>
+                            </button>
+                        }
+                    }
+                </div>
+            }
+
+            <button class="btn btn-outline-primary btn-sm" @onclick="AddBookingLine">
+                <i class="bi bi-plus-lg"></i> Tilføj ydelse
+            </button>
+        </div>
+
+		<!-- Trin 3: Produkter -->
+        <div class="container-step">
+            <p class="step-label">Trin 3 · Produkter (valgfrit)</p>
+
+            @if (_createDto.ProductLines.Count == 0)
+            {
+                <p class="text-muted small">Ingen produkter tilføjet. Produkter som værktøjer og skabeloner kan sælges sammen med bookingen.</p>
+            }
+
+            @foreach (CreateProductLineDto line in _createDto.ProductLines)
+            {
+                <div class="row g-2 align-items-end mb-2" @key="line">
+                    <div class="col-md-7">
+                        <label class="field-label">Produkt</label>
+                        <select class="form-select" @bind="line.ProductId" @bind:after="RefreshPreview">
+                            <option value="@Guid.Empty">Vælg produkt</option>
+                            @foreach (ProductDto product in _products.OrderBy(p => p.Name))
+                            {
+                                <option value="@product.ProductId">@product.Name · @product.Price.ToString("N2", Danish) kr.</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="field-label">Antal</label>
+                        <input type="number" min="1" step="1" class="form-control"
+                               @bind="line.Quantity" @bind:after="RefreshPreview" />
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-outline-danger w-100" @onclick="() => RemoveProductLine(line)">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            }
+
+            <button class="btn btn-outline-primary btn-sm mt-2" @onclick="AddProductLine">
+                <i class="bi bi-plus-lg"></i> Tilføj produkt
+            </button>
+        </div>
+
+		<!-- Trin 4: Pris og rabat -->
+        <div class="container-step">
+            <p class="step-label">Trin 4 · Pris og rabat</p>
+
+            @if (_preview is null)
+            {
+                <div class="price-box empty">
+                    <i class="bi bi-calculator"></i>
+                    <p class="mb-0">@(_previewError ?? "Vælg en kunde og mindst én ydelse med konsulent for at se prisen.")</p>
+                </div>
+            }
+            else
+            {
+                <div class="price-box">
+                    @foreach (ReadBookingLineDto line in _preview.BookingLines)
+                    {
+                        <div class="price-row">
+                            <div>
+                                <span class="fw-semibold">@ServiceName(line.ServiceId)</span>
+                                <span class="sub d-block">
+                                    @EmployeeName(line.EmployeeId) · @line.Duration.ToString("0.#", Danish) timer × @line.HourlyRate.ToString("N2", Danish) kr./t
+                                </span>
+                            </div>
+                            <strong>@line.LineAmount.ToString("N2", Danish) kr.</strong>
+                        </div>
+                    }
+
+                    <div class="discount-row @(_preview.DiscountAmount > 0 ? "winner" : "")">
+                        <div>
+                            <span class="fw-semibold">
+                                @(_preview.DiscountAmount > 0 ? _preview.DiscountDescription : "Ingen rabat")
+                            </span>
+                            <span class="sub d-block">
+                                @(_preview.DiscountAmount > 0
+                                    ? "Bedste rabat for kunden · stamkunde- og kampagnerabat lægges ikke sammen"
+                                    : "Kunden har ikke stamkundeniveau, og ingen kampagne gælder på datoen")
+                            </span>
+                        </div>
+                        <strong>-@_preview.DiscountAmount.ToString("N2", Danish) kr.</strong>
+                    </div>
+
+                    @if (_preview.ProductSum > 0)
+                    {
+                        <div class="price-row">
+                            <span>Produkter</span>
+                            <strong>@_preview.ProductSum.ToString("N2", Danish) kr.</strong>
+                        </div>
+                    }
+
+                    @if (_preview.TravelFee > 0)
+                    {
+                        <div class="price-row">
+                            <span>Rejsegebyr (on-site)</span>
+                            <strong>@_preview.TravelFee.ToString("N2", Danish) kr.</strong>
+                        </div>
+                    }
+
+                    <div class="total-row">
+                        <div>
+                            <h3>Total ekskl. moms</h3>
+                            @if (_preview.DiscountAmount > 0)
+                            {
+                                <span class="saving">Besparelse: @_preview.DiscountAmount.ToString("N2", Danish) kr.</span>
+                            }
+                        </div>
+                        <strong>@_preview.TotalSum.ToString("N2", Danish) kr.</strong>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+	<!-- Knapper -->
+    <div class="booking-footer">
+        <a href="/bookinger" class="btn btn-secondary-soft">
+            <i class="bi bi-arrow-left"></i> Annuller
+        </a>
+		<button class="btn btn-primary" @onclick="SaveBooking" disabled="@_isSaving">
+			<i class="bi bi-check2-circle"></i> @(_isSaving ? "Opretter..." : "Opret booking")
+		</button>
+    </div>
+</section>
+
+@code
+{
+    private static readonly CultureInfo Danish = new CultureInfo("da-DK");
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+    private static readonly string[] StepNames = { "Kunde", "Ydelser", "Produkter", "Pris" };
+
+    private CreateBookingDto _createDto = new CreateBookingDto { Date = DateOnly.FromDateTime(DateTime.Today) };
+
+    private List<ReadBookingDto> _bookings = new List<ReadBookingDto>();
+    private List<ReadCustomerDto> _customers = new List<ReadCustomerDto>();
+    private List<ReadServiceDto> _services = new List<ReadServiceDto>();
+    private List<ReadEmployeeDto> _employees = new List<ReadEmployeeDto>();
+    private List<ProductDto> _products = new List<ProductDto>();
+
+    private ReadBookingDto? _preview;
+    private string? _previewError;
+    private string? _errorMessage;
+    private bool _isSaving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _bookings = await GetAllBookingsQuery.Execute();
+        _customers = await GetAllCustomersQuery.Execute();
+        _services = await GetAllServicesQuery.ExecuteAsync();
+        _employees = await GetAllEmployeesQuery.Execute();
+        _products = await GetAllProductsQuery.Execute();
+
+        AddBookingLine();
+    }
+
+    private ReadCustomerDto? SelectedCustomer =>
+        _customers.FirstOrDefault(c => c.CustomerId == _createDto.CustomerId);
+
+    /* Trin */
+    private static bool IsComplete(CreateBookingLineDto line) =>
+        line.ServiceId != Guid.Empty && line.EmployeeId != Guid.Empty;
+
+    private bool StepDone(int step) => step switch
+    {
+        0 => _createDto.CustomerId != Guid.Empty && _createDto.Date >= Today,
+        1 => _createDto.BookingLines.Count > 0 && _createDto.BookingLines.All(IsComplete),
+        2 => _createDto.ProductLines.Count > 0 && _createDto.ProductLines.All(p => p.ProductId != Guid.Empty),
+        3 => _preview is not null,
+        _ => false
+    };
+
+    /* Konsulenter */
+    private List<ReadEmployeeDto> QualifiedEmployees(Guid serviceId) =>
+        _employees.Where(e => e.ServiceIds.Contains(serviceId)).OrderBy(e => e.FullName).ToList();
+
+    /* Samme regel som IsEmployeeBooked: aflyste og udeblevne bookinger optager ikke konsulenten */
+    private bool IsBusy(Guid employeeId) =>
+        _bookings.Any(b => b.Date == _createDto.Date
+                        && b.BookingStatus != BookingStatusEnum.Cancelled
+                        && b.BookingStatus != BookingStatusEnum.Absent
+                        && b.BookingLines.Any(l => l.EmployeeId == employeeId));
+
+    /* Domænet tillader ikke samme konsulent på to linjer i samme booking */
+    private bool IsUsedOnOtherLine(Guid employeeId, CreateBookingLineDto current) =>
+        _createDto.BookingLines.Any(l => l != current && l.EmployeeId == employeeId);
+
+    private async Task SelectEmployee(CreateBookingLineDto line, Guid employeeId)
+    {
+        line.EmployeeId = employeeId;
+        await RefreshPreview();
+    }
+
+    private async Task OnServiceChanged(CreateBookingLineDto line)
+    {
+        line.EmployeeId = Guid.Empty;
+        await RefreshPreview();
+    }
+
+    /* Fjerner konsulenter, der er optaget på den nye dato */
+    private async Task OnDateChanged()
+    {
+        foreach (CreateBookingLineDto line in _createDto.BookingLines.Where(l => IsBusy(l.EmployeeId)))
+        {
+            line.EmployeeId = Guid.Empty;
+        }
+
+        await RefreshPreview();
+    }
+
+    /* Linjer */
+    private void AddBookingLine() => _createDto.BookingLines.Add(new CreateBookingLineDto());
+
+    private async Task RemoveBookingLine(CreateBookingLineDto line)
+    {
+        _createDto.BookingLines.Remove(line);
+        await RefreshPreview();
+    }
+
+    private void AddProductLine() => _createDto.ProductLines.Add(new CreateProductLineDto { Quantity = 1 });
+
+    private async Task RemoveProductLine(CreateProductLineDto line)
+    {
+        _createDto.ProductLines.Remove(line);
+        await RefreshPreview();
+    }
+
+    /* Pris */
+    /* Henter prisen fra backend, så den beregnes med præcis de samme regler som ved oprettelse */
+    private async Task RefreshPreview()
+    {
+        _preview = null;
+        _previewError = null;
+
+        if (_createDto.CustomerId == Guid.Empty || !_createDto.BookingLines.Any(IsComplete))
+        {
+            return;
+        }
+
+        try
+        {
+            _preview = await GetBookingPricePreviewQuery.Execute(_createDto);
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+        {
+            _previewError = ex.UserMessage();
+        }
+    }
+
+    /* Gem */
+    private async Task SaveBooking()
+    {
+        if (_isSaving)
+        {
+            return;
+        }
+
+        _errorMessage = null;
+
+        if (!_createDto.BookingLines.All(IsComplete))
+        {
+            _errorMessage = "Vælg ydelse og konsulent på alle linjer, eller fjern den tomme linje.";
+            return;
+        }
+
+        if (_createDto.ProductLines.Any(p => p.ProductId == Guid.Empty))
+        {
+            _errorMessage = "Vælg et produkt på alle produktlinjer, eller fjern den tomme linje.";
+            return;
+        }
+
+        try
+        {
+            _isSaving = true;
+            await CreateBookingUseCase.Execute(_createDto);
+            NavigationManager.NavigateTo("/bookinger");
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+        {
+            _errorMessage = ex.UserMessage();
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    /* Visning */
+    private string ServiceName(Guid serviceId) =>
+        _services.FirstOrDefault(s => s.ServiceId == serviceId)?.ServiceName ?? "Ukendt ydelse";
+
+    private string EmployeeName(Guid employeeId) =>
+        _employees.FirstOrDefault(e => e.EmployeeId == employeeId)?.FullName ?? "Ukendt konsulent";
+
+    private static string Initials(string name) =>
+        string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0])).ToUpper();
+
+    private static string EmployeeRole(ReadEmployeeDto employee) =>
+        employee.IsFreelancer ? "Freelancer" : employee.ExperienceLevel switch
+        {
+            ExperienceLevel.Junior => "Junior",
+            ExperienceLevel.Consultant => "Konsulent",
+            ExperienceLevel.Senior => "Senior",
+            ExperienceLevel.ChiefConsultant => "Chefkonsulent",
+            _ => string.Empty
+        };
+
+    private static string LevelText(LoyaltyLevelEnum level) => level switch
+    {
+        LoyaltyLevelEnum.Bronze => "Bronze-kunde",
+        LoyaltyLevelEnum.Silver => "Sølv-kunde",
+        LoyaltyLevelEnum.Gold => "Guld-kunde",
+        _ => "Intet stamkundeniveau"
+    };
+
+    private static string LevelCss(LoyaltyLevelEnum level) => level switch
+    {
+        LoyaltyLevelEnum.Bronze => "loyalty-bronze",
+        LoyaltyLevelEnum.Silver => "loyalty-silver",
+        LoyaltyLevelEnum.Gold => "loyalty-gold",
+        _ => "loyalty-none"
+    };
+}
